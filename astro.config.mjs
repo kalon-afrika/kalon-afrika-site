@@ -1,6 +1,7 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
+import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 import { Features } from "lightningcss";
@@ -45,6 +46,9 @@ export default defineConfig({
 			migrations: { runtime: "check", dev: "auto" },
 			// Decoding photos for blurry placeholders exceeds Worker limits during media import.
 			imagePlaceholders: false,
+			// Contact form: forms, submissions inbox and CSV export in the admin.
+			// Mail goes out through EmDash's built-in SMTP sender (EMAIL_SMTP_*).
+			plugins: [formsPlugin({ defaultSpamProtection: "turnstile" })],
 		}),
 	],
 	devToolbar: { enabled: false },

@@ -123,7 +123,22 @@ export interface PageSectionsDonateDetailsV1Block {
 
 export type PageSectionsDonateDetailsBlock = PageSectionsDonateDetailsV1Block;
 
-export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock | PageSectionsTeamGridBlock | PageSectionsSponsorListBlock | PageSectionsDonateDetailsBlock;
+export interface PageSectionsContactDetailsV1Block {
+  _type: "contact_details";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "intro"?: string | null;
+  "form"?: string | null;
+  "form_heading"?: string | null;
+  "map_heading"?: string | null;
+  "map_embed"?: string | null;
+  "map_link"?: string | null;
+}
+
+export type PageSectionsContactDetailsBlock = PageSectionsContactDetailsV1Block;
+
+export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock | PageSectionsTeamGridBlock | PageSectionsSponsorListBlock | PageSectionsDonateDetailsBlock | PageSectionsContactDetailsBlock;
 
 export interface Page {
   id: string;

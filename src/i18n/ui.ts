@@ -43,8 +43,12 @@ const en = {
 	privacyPolicy: "Privacy policy",
 	cookieSettings: "Cookie settings",
 	backToTop: "Back to top",
-	consentText:
-		"With your permission we use Google Analytics to see how visitors use this site. It sets cookies. You can change your choice at any time under Cookie settings.",
+	/** Cookie banner: the intro, one phrase per Google service on the page, then the outro. */
+	consentIntro: "With your permission we use",
+	consentGa: "Google Analytics, to see how visitors use this site",
+	consentMaps: "Google Maps, to show where we are",
+	consentAnd: "and",
+	consentOutro: "Google can set cookies for this. You can change your choice at any time under Cookie settings.",
 	consentAccept: "Accept",
 	consentDecline: "Decline",
 
@@ -56,6 +60,17 @@ const en = {
 	visitWebsite: "Visit website",
 	accountNumber: "Account number",
 	paymentReference: "Reference",
+
+	// Contact page
+	phone: "Phone",
+	email: "E-mail",
+	showMap: "Show map",
+	mapNotice: "The map comes from Google Maps. Showing it loads content from google.com, which can set cookies.",
+	openInGoogleMaps: "Open in Google Maps",
+	mapTitle: "Map",
+	formSending: "Sending…",
+	formError: "Something went wrong. Please try again, or e-mail us.",
+	formNetworkError: "No connection. Please check your internet and try again.",
 
 	// Home sections
 	noticeEyebrow: "Notice",
@@ -205,8 +220,11 @@ const nl = {
 	privacyPolicy: "Privacyverklaring",
 	cookieSettings: "Cookie-instellingen",
 	backToTop: "Terug naar boven",
-	consentText:
-		"Met je toestemming gebruiken we Google Analytics om te zien hoe bezoekers deze site gebruiken. Daarvoor worden cookies geplaatst. Je kan je keuze altijd wijzigen via Cookie-instellingen.",
+	consentIntro: "Met je toestemming gebruiken we",
+	consentGa: "Google Analytics, om te zien hoe bezoekers deze site gebruiken",
+	consentMaps: "Google Maps, om te tonen waar we zijn",
+	consentAnd: "en",
+	consentOutro: "Google kan daarvoor cookies plaatsen. Je kan je keuze altijd wijzigen via Cookie-instellingen.",
 	consentAccept: "Aanvaarden",
 	consentDecline: "Weigeren",
 
@@ -218,6 +236,17 @@ const nl = {
 	visitWebsite: "Bezoek website",
 	accountNumber: "Rekeningnummer",
 	paymentReference: "Mededeling",
+
+	// Contact page
+	phone: "Telefoon",
+	email: "E-mail",
+	showMap: "Toon kaart",
+	mapNotice: "De kaart komt van Google Maps. Ze tonen laadt inhoud van google.com, dat cookies kan plaatsen.",
+	openInGoogleMaps: "Open in Google Maps",
+	mapTitle: "Kaart",
+	formSending: "Bezig met verzenden…",
+	formError: "Er ging iets mis. Probeer het opnieuw, of stuur ons een e-mail.",
+	formNetworkError: "Geen verbinding. Controleer je internet en probeer het opnieuw.",
 
 	// Home sections
 	noticeEyebrow: "Mededeling",

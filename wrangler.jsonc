@@ -25,6 +25,18 @@
 	"exports": {
 		"EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
 	},
+	// Contact form e-mail through Google Workspace (EmDash's built-in SMTP
+	// sender). Only non-secret settings here: the app password is the Worker
+	// secret EMAIL_SMTP_PASS (`wrangler secret put EMAIL_SMTP_PASS`), never
+	// this file. Mail is sent *from* this account; the visitor's address goes
+	// in Reply-To, so SPF/DKIM/DMARC stay aligned with kalonafrika.org.
+	"vars": {
+		"EMAIL_SMTP_HOST": "smtp.gmail.com",
+		"EMAIL_SMTP_PORT": "465",
+		"EMAIL_SMTP_USER": "website@kalonafrika.org",
+		"EMAIL_SMTP_FROM_EMAIL": "website@kalonafrika.org",
+		"EMAIL_SMTP_FROM_NAME": "Kalon Afrika website",
+	},
 	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
 	// "worker_loaders": [{ "binding": "LOADER" }],
 	// General maintenance cron trigger

@@ -1,0 +1,155 @@
+---
+/**
+ * Contact block: the Belgium and Uganda details from the CMS "Site
+ * details" entry (never typed on the page), the contact form from the
+ * Forms plugin (picked by its slug, one form per language), and the map of
+ * the Uganda office, which loads only after cookie consent or a click.
+ *
+ * The Forms plugin's browser script has a few fixed English messages; the
+ * small script below swaps them for this page's language.
+ */
+import { Form } from "@emdash-cms/plugin-forms/ui";
+
+import GoogleMap from "../GoogleMap.astro";
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { getSiteDetails, lines, telHref } from "../../utils/site-details";
+
+interface Props {
+	block: {
+		heading?: string | null;
+		intro?: string | null;
+		form?: string | null;
+		form_heading?: string | null;
+		map_heading?: string | null;
+		map_embed?: string | null;
+		map_link?: string | null;
+	};
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const details = await getSiteDetails(locale);
+
+const offices = [
+	{
+		heading: t.belgium,
+		address: lines(details.belgium_address),
+		phone: details.belgium_phone,
+		email: details.belgium_email,
+	},
+	{
+		heading: t.uganda,
+		address: lines(details.uganda_address),
+		phone: details.uganda_phone,
+		email: details.uganda_email,
+	},
+].filter((office) => office.address.length || office.phone || office.email);
+const formSlug = block.form?.trim();
+const hasMap = Boolean(block.map_embed?.trim() || block.map_link?.trim());
+---
+
+<section class="s-section kalon-container s-contact">
+	{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+	{block.intro && <p class="s-contact__intro">{block.intro}</p>}
+	<div class:list={["s-contact__grid", { "s-contact__grid--single": !formSlug }]}>
+		<div class="s-contact__details">
+			{
+				offices.map((office) => (
+					<div class="s-contact__office">
+						<h3 class="s-contact__office-name">{office.heading}</h3>
+						{office.address.length > 0 && (
+							<address>
+								{office.address.map((line, i) => (
+									<>
+										{i > 0 && <br />}
+										{line}
+									</>
+								))}
+							</address>
+						)}
+						<dl class="s-contact__lines">
+							{office.phone && (
+								<div>
+									<dt>{t.phone}</dt>
+									<dd>
+										<a href={telHref(office.phone)}>{office.phone}</a>
+									</dd>
+								</div>
+							)}
+							{office.email && (
+								<div>
+									<dt>{t.email}</dt>
+									<dd>
+										<a href={`mailto:${office.email}`}>{office.email}</a>
+									</dd>
+								</div>
+							)}
+						</dl>
+					</div>
+				))
+			}
+			{
+				details.whatsapp_url && (
+					<p class="s-contact__whatsapp">
+						<a href={details.whatsapp_url} target="_blank" rel="noopener">
+							{t.whatsapp}
+						</a>
+					</p>
+				)
+			}
+		</div>
+		{
+			formSlug && (
+				<div
+					class="s-card s-contact__form"
+					data-contact-form
+					data-sending={t.formSending}
+					data-error={t.formError}
+					data-network-error={t.formNetworkError}
+				>
+					{block.form_heading && <h3 class="s-contact__form-heading">{block.form_heading}</h3>}
+					<Form id={formSlug} />
+				</div>
+			)
+		}
+	</div>
+	{
+		hasMap && (
+			<div class="s-contact__map">
+				{block.map_heading && <h3 class="s-contact__map-heading">{block.map_heading}</h3>}
+				<GoogleMap embed={block.map_embed} link={block.map_link} title={block.map_heading} locale={locale} />
+			</div>
+		)
+	}
+</section>
+
+<script>
+	// The plugin's fixed English texts, as its browser script writes them.
+	const PLUGIN_TEXT: Record<string, "error" | "networkError"> = {
+		"Something went wrong. Please try again.": "error",
+		"Network error. Please try again.": "networkError",
+	};
+
+	document.addEventListener("submit", (event) => {
+		const form = event.target instanceof Element ? event.target.closest("[data-ec-form]") : null;
+		const wrap = form?.closest<HTMLElement>("[data-contact-form]");
+		if (!form || !wrap) return;
+		// After the plugin's own submit handler has set its "Submitting..." label.
+		queueMicrotask(() => {
+			const button = form.querySelector<HTMLButtonElement>(".ec-form-submit");
+			if (button?.disabled && wrap.dataset.sending) button.textContent = wrap.dataset.sending;
+		});
+	});
+
+	document.querySelectorAll<HTMLElement>("[data-contact-form]").forEach((wrap) => {
+		const status = wrap.querySelector("[data-form-status]");
+		if (!status) return;
+		new MutationObserver(() => {
+			const key = PLUGIN_TEXT[status.textContent ?? ""];
+			const text = key === "error" ? wrap.dataset.error : key === "networkError" ? wrap.dataset.networkError : null;
+			if (text) status.textContent = text;
+		}).observe(status, { childList: true, characterData: true, subtree: true });
+	});
+</script>
