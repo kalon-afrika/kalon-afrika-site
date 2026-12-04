@@ -1,0 +1,22 @@
+---
+import type { Locale } from "../../i18n/locales";
+import type { MediaValue } from "../../utils/site-details";
+import YouTube from "../YouTube.astro";
+
+interface Props {
+	block: { heading?: string | null; subheading?: string | null; video_url?: string; image?: MediaValue | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+---
+
+<section class="s-section kalon-container s-video">
+	{(block.heading || block.subheading) && (
+		<header class="s-video__head">
+			{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+			{block.subheading && <p class="s-video__sub">{block.subheading}</p>}
+		</header>
+	)}
+	<YouTube url={block.video_url} title={block.heading} image={block.image} locale={locale} shape="wide" />
+</section>

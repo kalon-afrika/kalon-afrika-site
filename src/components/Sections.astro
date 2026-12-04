@@ -1,0 +1,76 @@
+---
+/**
+ * Renders a page's "Sections" blocks in order. Consecutive cards (notice
+ * and story cards) are grouped into one row, two side by side on wide
+ * screens, stacked on phones. Unknown or retired block types are skipped.
+ */
+import type { Locale } from "../i18n/locales";
+import Hero from "./sections/Hero.astro";
+import NextEvent from "./sections/NextEvent.astro";
+import NoticeCard from "./sections/NoticeCard.astro";
+import StatementBand from "./sections/StatementBand.astro";
+import StoryCard from "./sections/StoryCard.astro";
+import TextSection from "./sections/TextSection.astro";
+import VideoSection from "./sections/VideoSection.astro";
+import "../styles/sections.css";
+
+interface Block {
+	_type: string;
+	_key: string;
+	[field: string]: unknown;
+}
+
+interface Props {
+	blocks: Block[] | null | undefined;
+	locale: Locale;
+}
+
+const { blocks, locale } = Astro.props;
+const CARD_TYPES = new Set(["notice_card", "story_card"]);
+
+type Item = { kind: "block"; block: Block } | { kind: "cards"; blocks: Block[] };
+const items: Item[] = [];
+for (const block of blocks ?? []) {
+	const last = items.at(-1);
+	if (CARD_TYPES.has(block._type)) {
+		if (last?.kind === "cards") last.blocks.push(block);
+		else items.push({ kind: "cards", blocks: [block] });
+	} else {
+		items.push({ kind: "block", block });
+	}
+}
+const firstHero = (blocks ?? []).find((block) => block._type === "hero")?._key;
+---
+
+{
+	items.map((item) => {
+		if (item.kind === "cards") {
+			return (
+				<section class:list={["s-section", "kalon-container", "s-cards", { "s-cards--single": item.blocks.length === 1 }]}>
+					{item.blocks.map((block) =>
+						block._type === "notice_card" ? (
+							<NoticeCard block={block as never} locale={locale} />
+						) : (
+							<StoryCard block={block as never} locale={locale} />
+						),
+					)}
+				</section>
+			);
+		}
+		const { block } = item;
+		switch (block._type) {
+			case "hero":
+				return <Hero block={block as never} locale={locale} isFirst={block._key === firstHero} />;
+			case "statement_band":
+				return <StatementBand block={block as never} locale={locale} />;
+			case "video":
+				return <VideoSection block={block as never} locale={locale} />;
+			case "next_event":
+				return <NextEvent block={block as never} locale={locale} />;
+			case "text_section":
+				return <TextSection block={block as never} locale={locale} />;
+			default:
+				return null;
+		}
+	})
+}

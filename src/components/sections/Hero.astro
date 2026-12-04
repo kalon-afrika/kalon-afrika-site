@@ -1,0 +1,44 @@
+---
+import { Image } from "emdash/ui";
+
+import type { Locale } from "../../i18n/locales";
+import { resolveHref } from "../../utils/links";
+import type { MediaValue } from "../../utils/site-details";
+
+interface Props {
+	block: {
+		heading?: string;
+		subheading?: string | null;
+		image?: MediaValue | null;
+		button_label?: string | null;
+		button_url?: string | null;
+	};
+	locale: Locale;
+	/** The first hero on a page carries the page's <h1>. */
+	isFirst: boolean;
+}
+
+const { block, locale, isFirst } = Astro.props;
+const href = await resolveHref(block.button_url, locale);
+const Heading = isFirst ? "h1" : "h2";
+---
+
+<section class="s-hero">
+	{
+		(block.image?.src || block.image?.id) && (
+			<Image image={block.image} width={1920} height={1080} priority={isFirst} class="s-hero__img" />
+		)
+	}
+	<div class="s-hero__content kalon-container">
+		<Heading class="s-hero__title">{block.heading}</Heading>
+		{block.subheading && <p class="s-hero__sub">{block.subheading}</p>}
+		{
+			href && block.button_label && (
+				<a href={href} class="k-btn k-btn--outline">
+					{block.button_label}
+					<span aria-hidden="true">›</span>
+				</a>
+			)
+		}
+	</div>
+</section>

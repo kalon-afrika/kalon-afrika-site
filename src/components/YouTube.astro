@@ -1,0 +1,175 @@
+---
+/**
+ * Click-to-load YouTube video. Nothing is requested from YouTube until the
+ * visitor clicks: the cover is the CMS photo (or a plain dark panel), and
+ * a line under the play button says what will load. The player uses
+ * youtube-nocookie.com.
+ */
+import { Image } from "emdash/ui";
+
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+import type { MediaValue } from "../utils/site-details";
+
+interface Props {
+	url: string | null | undefined;
+	title?: string | null;
+	image?: MediaValue | null;
+	locale: Locale;
+	/** "wide" (21:9 on desktop) or "standard" (16:9). */
+	shape?: "wide" | "standard";
+}
+
+const { url, title, image, locale, shape = "standard" } = Astro.props;
+const t = useTranslations(locale);
+const label = title || t.videoFallbackTitle;
+
+/** YouTube video ID from a watch, youtu.be, embed or shorts URL. */
+function videoId(value: string | null | undefined): string | null {
+	if (!value) return null;
+	try {
+		const u = new URL(value.trim());
+		const host = u.hostname.replace(/^www\.|^m\./, "");
+		let id: string | null = null;
+		if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+		else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+			id = u.searchParams.get("v") ?? u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/)?.[1] ?? null;
+		}
+		return id && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
+	} catch {
+		return null;
+	}
+}
+
+const id = videoId(url);
+---
+
+{
+	id ? (
+		<div class:list={["yt", `yt--${shape}`]} data-yt={id} data-yt-title={label}>
+			<button type="button" class="yt__cover" aria-label={t.playVideo(label)}>
+				{image?.src || image?.id ? (
+					<Image image={image} alt="" width={1200} height={675} class="yt__img" />
+				) : null}
+				<span class="yt__play" aria-hidden="true" />
+				<span class="yt__note">{t.videoNotice}</span>
+			</button>
+		</div>
+	) : url ? (
+		<p>
+			<a href={url} rel="noopener" target="_blank">
+				{label}
+			</a>
+		</p>
+	) : null
+}
+
+<script>
+	function activate(root: HTMLElement) {
+		const id = root.dataset.yt;
+		if (!id || root.dataset.loaded) return;
+		root.dataset.loaded = "1";
+		const frame = document.createElement("iframe");
+		frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+		frame.title = root.dataset.ytTitle ?? "YouTube";
+		frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+		frame.allowFullscreen = true;
+		frame.loading = "lazy";
+		frame.className = "yt__frame";
+		root.replaceChildren(frame);
+		frame.focus();
+	}
+	document.addEventListener("click", (event) => {
+		const cover = event.target instanceof Element ? event.target.closest(".yt__cover") : null;
+		const root = cover?.closest<HTMLElement>("[data-yt]");
+		if (root) activate(root);
+	});
+</script>
+
+<style is:global>
+	.yt {
+		position: relative;
+		overflow: hidden;
+		border-radius: 10px;
+		background: linear-gradient(135deg, #4a4f58, #1b1d22);
+		aspect-ratio: 16 / 9;
+	}
+
+	@media (min-width: 900px) {
+		.yt--wide {
+			aspect-ratio: 21 / 9;
+		}
+	}
+
+	.yt__cover,
+	.yt__frame {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.yt__cover {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		padding: 16px;
+		background: transparent;
+		color: #fff;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.yt__img {
+		position: absolute;
+		inset: 0;
+		width: 100% !important;
+		height: 100% !important;
+		object-fit: cover;
+		opacity: 0.75;
+	}
+
+	.yt__play {
+		position: relative;
+		width: 72px;
+		height: 72px;
+		border: 2px solid #fff;
+		border-radius: 50%;
+		background: rgb(10 10 10 / 0.55);
+		transition: transform 0.15s, background 0.15s;
+	}
+
+	.yt__play::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 54%;
+		transform: translate(-50%, -50%);
+		border-left: 20px solid #fff;
+		border-top: 12px solid transparent;
+		border-bottom: 12px solid transparent;
+	}
+
+	.yt__cover:hover .yt__play,
+	.yt__cover:focus-visible .yt__play {
+		transform: scale(1.06);
+		background: var(--kalon-orange);
+	}
+
+	.yt__cover:focus-visible {
+		outline: 3px solid var(--kalon-orange);
+		outline-offset: -3px;
+	}
+
+	.yt__note {
+		position: relative;
+		max-width: 34ch;
+		font-size: 12px;
+		line-height: 18px;
+		text-align: center;
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+	}
+</style>

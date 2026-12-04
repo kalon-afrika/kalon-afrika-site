@@ -5,12 +5,101 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
 
+export interface PageSectionsHeroV1Block {
+  _type: "hero";
+  _version: 1;
+  _key: string;
+  "heading": string;
+  "subheading"?: string | null;
+  "image": { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  "button_label"?: string | null;
+  "button_url"?: string | null;
+}
+
+export type PageSectionsHeroBlock = PageSectionsHeroV1Block;
+
+export interface PageSectionsStatementBandV1Block {
+  _type: "statement_band";
+  _version: 1;
+  _key: string;
+  "heading": string;
+  "body"?: string | null;
+  "button_label"?: string | null;
+  "button_url"?: string | null;
+}
+
+export type PageSectionsStatementBandBlock = PageSectionsStatementBandV1Block;
+
+export interface PageSectionsNoticeCardV1Block {
+  _type: "notice_card";
+  _version: 1;
+  _key: string;
+  "title": string;
+  "date"?: string | null;
+  "summary": string;
+  "full_text"?: PortableTextBlock[] | null;
+}
+
+export type PageSectionsNoticeCardBlock = PageSectionsNoticeCardV1Block;
+
+export interface PageSectionsStoryCardV1Block {
+  _type: "story_card";
+  _version: 1;
+  _key: string;
+  "eyebrow"?: string | null;
+  "title": string;
+  "body"?: PortableTextBlock[] | null;
+  "video_url"?: string | null;
+  "image"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
+}
+
+export type PageSectionsStoryCardBlock = PageSectionsStoryCardV1Block;
+
+export interface PageSectionsVideoV1Block {
+  _type: "video";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "subheading"?: string | null;
+  "video_url": string;
+  "image"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
+}
+
+export type PageSectionsVideoBlock = PageSectionsVideoV1Block;
+
+export interface PageSectionsNextEventV1Block {
+  _type: "next_event";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "fallback_text"?: string | null;
+  "button_label"?: string | null;
+  "button_url"?: string | null;
+}
+
+export type PageSectionsNextEventBlock = PageSectionsNextEventV1Block;
+
+export interface PageSectionsTextSectionV1Block {
+  _type: "text_section";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "body"?: PortableTextBlock[] | null;
+  "button_label"?: string | null;
+  "button_url"?: string | null;
+}
+
+export type PageSectionsTextSectionBlock = PageSectionsTextSectionV1Block;
+
+export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock;
+
 export interface Page {
   id: string;
   slug: string | null;
   status: string;
   title: string;
   content?: PortableTextBlock[];
+  sections?: PageSectionsBlock[];
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

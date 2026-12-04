@@ -1,0 +1,23 @@
+---
+import { PortableText } from "emdash/ui";
+
+import type { Locale } from "../../i18n/locales";
+import type { MediaValue } from "../../utils/site-details";
+import YouTube from "../YouTube.astro";
+
+interface Props {
+	block: { eyebrow?: string | null; title?: string; body?: unknown[] | null; video_url?: string | null; image?: MediaValue | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+---
+
+<article class="s-card s-story">
+	{block.eyebrow && <div class="s-card__meta"><span class="eyebrow-k">{block.eyebrow}</span></div>}
+	{block.video_url && <YouTube url={block.video_url} title={block.title} image={block.image} locale={locale} />}
+	<h3 class="s-card__title">{block.title}</h3>
+	{Array.isArray(block.body) && block.body.length > 0 && (
+		<div class="prose s-story__body"><PortableText value={block.body} /></div>
+	)}
+</article>
