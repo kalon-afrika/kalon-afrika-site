@@ -29,6 +29,29 @@ const en = {
 	/** Replaces the CMS tagline in this locale; null keeps the CMS value. */
 	tagline: null as string | null,
 
+	// Header and footer (Kalon Afrika frame)
+	openMenu: "Open menu",
+	closeMenu: "Close menu",
+	showSubmenu: (label: string) => `Show ${label} submenu`,
+	switchTo: (language: string) => `Read this page in ${language}`,
+	companyNumber: "Company number",
+	belgium: "Belgium",
+	uganda: "Uganda",
+	connectWithUs: "Connect with us",
+	donate: "Donate",
+	perMonth: "/month",
+	privacyPolicy: "Privacy policy",
+	cookieSettings: "Cookie settings",
+	backToTop: "Back to top",
+	consentText:
+		"With your permission we use Google Analytics to see how visitors use this site. It sets cookies. You can change your choice at any time under Cookie settings.",
+	consentAccept: "Accept",
+	consentDecline: "Decline",
+	homeLink: "Kalon Afrika Foundation, home",
+	whatsapp: "WhatsApp",
+	facebook: "Facebook",
+	youtube: "YouTube",
+
 	// Shared
 	untitled: "Untitled",
 	tags: "Tags",
@@ -150,6 +173,29 @@ const nl = {
 	themeDark: "Donker",
 	themeSystem: "Systeem",
 	tagline: "Kwetsbare levens veerkrachtiger maken en het milieu beschermen.",
+
+	// Header and footer (Kalon Afrika frame)
+	openMenu: "Menu openen",
+	closeMenu: "Menu sluiten",
+	showSubmenu: (label: string) => `Submenu ${label} tonen`,
+	switchTo: (language: string) => `Lees deze pagina in het ${language}`,
+	companyNumber: "Ondernemingsnummer",
+	belgium: "België",
+	uganda: "Oeganda",
+	connectWithUs: "Volg ons",
+	donate: "Doneer",
+	perMonth: "/maand",
+	privacyPolicy: "Privacyverklaring",
+	cookieSettings: "Cookie-instellingen",
+	backToTop: "Terug naar boven",
+	consentText:
+		"Met je toestemming gebruiken we Google Analytics om te zien hoe bezoekers deze site gebruiken. Daarvoor worden cookies geplaatst. Je kan je keuze altijd wijzigen via Cookie-instellingen.",
+	consentAccept: "Aanvaarden",
+	consentDecline: "Weigeren",
+	homeLink: "Kalon Afrika Foundation, home",
+	whatsapp: "WhatsApp",
+	facebook: "Facebook",
+	youtube: "YouTube",
 
 	// Shared
 	untitled: "Zonder titel",

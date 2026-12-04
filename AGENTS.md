@@ -44,25 +44,23 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template; it is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). Until the redesign lands, the Pages, Schema and i18n sections describe the template code as it is today.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics) and page routing are done; the home page, page types, news and events still use template views until their pull requests land.
 
 ## Pages
 
-| Page        | Path               | What it shows                                                                                                                  |
-| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Home        | `/`                | Site title and tagline, featured post card (first post with an image), latest posts grid                                       |
-| (Dutch)     | `/nl/…`            | Every route below is mirrored under `/nl/`, as is `/nl/rss.xml`                                                                 |
-| All posts   | `/posts`           | Post rows with thumbnails, excerpts, bylines, and tag chips; cursor pagination                                                 |
-| Post detail | `/posts/[slug]`    | Tags, title, excerpt, featured image, then a three-column reading view: meta rail, body, table of contents and sidebar widgets |
-| Search      | `/search`          | Full-text search over posts; matching title terms are highlighted                                                              |
-| Page        | `/pages/[slug]`    | Static page content (Portable Text)                                                                                            |
-| Category    | `/category/[slug]` | Card grid of posts in a category                                                                                               |
-| Tag         | `/tag/[slug]`      | Card grid of posts with a tag                                                                                                  |
-| RSS         | `/rss.xml`         | Generated feed                                                                                                                 |
+| Page | Path | Route file |
+| --- | --- | --- |
+| Home | `/` (English), `/nl/` (Dutch) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
+| CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/` | `src/pages/{en,nl}/[...path].astro` |
+| Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
+| Template blog routes (until PR 5) | `/en/posts`, `/en/search`, `/en/category/…`, `/en/tag/…`, `/en/rss.xml` and the `/nl/` mirrors | `src/pages/{en,nl}/…` |
 
 ## Languages (i18n)
 
-English is the default locale at the root; Dutch lives under `/nl/`. The `i18n` block in `astro.config.mjs` maps the WordPress (Polylang) codes onto them: `{ path: "en", codes: ["en-GB", "en"] }` and `{ path: "nl", codes: ["nl-BE", "nl"] }`. EmDash reads `Astro.currentLocale`, so content queries, menus and live search follow the URL's locale without passing it.
+English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only the English home page is unprefixed (`/`). The `i18n` block in `astro.config.mjs` maps the WordPress (Polylang) codes onto them: `{ path: "en", codes: ["en-GB", "en"] }` and `{ path: "nl", codes: ["nl-BE", "nl"] }`, with `routing: "manual"`. Don't switch to `prefixDefaultLocale`: Astro then 404s the EmDash admin. EmDash reads `Astro.currentLocale`, so content queries and menus follow the URL's locale without passing it.
+
+- **Nested page URLs** come from the pages' **Parent page** reference field: `src/utils/page-paths.ts` builds a cached per-locale index (slug → nested path) and the catch-all route redirects every other spelling of an address (no trailing slash, flat URL, other language's slug) to the canonical one with a 301. The page with slug `home` is the locale's home page.
+- **Header menu:** `src/utils/header-menu.ts` reads the CMS menus `english-menu-header` / `nederlands-menu-header` and cleans up what the WordPress import left: `/pages/<slug>` items get nested URLs, links to `kalonafrika.org` become site-relative, `#` items are dropdown labels, `#pll_switcher` marks the language link, and the item with CSS class `menu-button` is the orange Donate button.
 
 - Page markup lives in `src/views/`. Each route has a thin file in `src/pages/` and a mirror in `src/pages/nl/` that renders the same view. Add a route by adding the view and **both** page files.
 - `src/views/loaders.ts` holds the logic that needs a page file (redirects, 404 status). When a slug resolves to an entry in another language, the loader redirects to its translation in the requested locale, or else to the entry's own URL. It never shows English text under `/nl/`.
@@ -73,7 +71,8 @@ English is the default locale at the root; Dutch lives under `/nl/`. The `i18n` 
 ## Schema
 
 - `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
-- `pages` collection: `title`, `content` (Portable Text). Used for `/about` etc.
+- `pages` collection: `title`, `content` (Portable Text), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
+- `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
 - Single `primary` menu (Home, About, Posts by default).
 
@@ -97,7 +96,7 @@ Same brand as the old site, new and cleaner layout ("direction A": familiar stru
 
 - **One accent colour.** Orange is used as is, also for small text (a team decision). To keep it readable: links are **always underlined**, and white text on orange buttons is bold and at least 19px (WCAG "large text"). Don't introduce a darker orange or a second accent colour without asking.
 - **Light only.** No dark mode.
-- **Font:** Montserrat, self-hosted, for everything. Weight and size carry the hierarchy. No second typeface.
+- **Font:** Montserrat for everything, self-hosted from `@fontsource-variable/montserrat` (imported in `Base.astro`). Weight and size carry the hierarchy. No second typeface. Don't move it back to Astro's `fonts:` config: in Cloudflare dev mode the font data disappears after the dev server restarts itself and every page then fails with `FontFamilyNotFound`.
 - **Logos** (media library): `White-on-Transparent.png` on the black header and the footer, `Original-on-Transparent.png` on light backgrounds, `cropped-KalonAfrika_SiteIcon.png` / `cropped-Favicon-Logo.png` for icons. Use the high-resolution files, never the 231x55 one.
 
 ### Type
@@ -152,6 +151,7 @@ Keep the old WordPress addresses exactly, with nested paths and trailing slashes
 
 - YouTube (use `youtube-nocookie.com`) and Google Maps load only after a click, with a line saying what will load.
 - **Cloudflare Web Analytics** runs for everyone (no cookies). **Google Analytics** loads only after the visitor accepts the cookie banner; the "Cookie settings" footer link reopens the choice. No other trackers. The privacy policy must match what the site actually loads.
+- Both IDs are Site details fields (`cf_analytics_token`, `ga_measurement_id`); an empty field switches that service off. See `src/components/Analytics.astro`.
 
 ### Contact form and e-mail
 

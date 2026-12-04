@@ -1,0 +1,9 @@
+---
+import NotFound from "../../../views/NotFound.astro";
+import TermArchive from "../../../views/TermArchive.astro";
+import { loadTerm } from "../../../views/loaders";
+
+const { term, alternates } = await loadTerm(Astro, "tag");
+---
+
+{term ? <TermArchive taxonomy="tag" term={term} alternates={alternates} /> : <NotFound />}

@@ -1,0 +1,190 @@
+---
+/**
+ * Analytics, as agreed in the design rules:
+ *
+ * - Cloudflare Web Analytics sets no cookies, so it loads for everyone.
+ * - Google Analytics loads only after the visitor accepts the cookie
+ *   banner. The choice is remembered for six months; the footer's
+ *   "Cookie settings" button reopens the banner.
+ *
+ * Both IDs are fields on the CMS "Site details" entry
+ * (cf_analytics_token, ga_measurement_id), so the team can set or change
+ * them without a deploy. An empty field switches that service off, and
+ * without a GA ID there is no banner at all.
+ */
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+	locale: Locale;
+	privacyHref?: string | null;
+	cfAnalyticsToken?: string | null;
+	gaMeasurementId?: string | null;
+}
+
+const { locale, privacyHref, cfAnalyticsToken, gaMeasurementId } = Astro.props;
+const t = useTranslations(locale);
+// Only accept well-formed values, so a typo can't inject markup.
+const cfRaw = cfAnalyticsToken?.trim() ?? "";
+const cfToken = /^[A-Za-z0-9]{16,64}$/.test(cfRaw) ? cfRaw : null;
+const gaRaw = gaMeasurementId?.trim().toUpperCase() ?? "";
+const gaId = /^G-[A-Z0-9]+$/.test(gaRaw) ? gaRaw : null;
+---
+
+{
+	cfToken && (
+		<script
+			is:inline
+			defer
+			src="https://static.cloudflareinsights.com/beacon.min.js"
+			data-cf-beacon={JSON.stringify({ token: cfToken })}
+		/>
+	)
+}
+
+{
+	gaId && (
+		<div class="kc" data-consent hidden role="region" aria-label={t.cookieSettings}>
+			<div class="kc__inner kalon-container">
+				<p class="kc__text">
+					{t.consentText}{" "}
+					{privacyHref && <a href={privacyHref}>{t.privacyPolicy}</a>}
+				</p>
+				<div class="kc__actions">
+					<button type="button" class="kc__btn kc__btn--ghost" data-consent-choice="denied">
+						{t.consentDecline}
+					</button>
+					<button type="button" class="kc__btn" data-consent-choice="granted">
+						{t.consentAccept}
+					</button>
+				</div>
+			</div>
+		</div>
+		<script is:inline define:vars={{ gaId }}>
+			(function () {
+				var KEY = "kalon_consent";
+				var MAX_AGE = 60 * 60 * 24 * 182;
+				var banner = document.querySelector("[data-consent]");
+				var loaded = false;
+
+				function read() {
+					var row = document.cookie.split("; ").find(function (item) {
+						return item.indexOf(KEY + "=") === 0;
+					});
+					return row ? row.slice(KEY.length + 1) : null;
+				}
+				function write(value) {
+					var secure = location.protocol === "https:" ? "; Secure" : "";
+					document.cookie = KEY + "=" + value + "; path=/; max-age=" + MAX_AGE + "; SameSite=Lax" + secure;
+				}
+				function loadGa() {
+					if (loaded) return;
+					loaded = true;
+					window.dataLayer = window.dataLayer || [];
+					window.gtag = function () {
+						window.dataLayer.push(arguments);
+					};
+					window.gtag("js", new Date());
+					window.gtag("config", gaId, { anonymize_ip: true });
+					var s = document.createElement("script");
+					s.async = true;
+					s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
+					document.head.appendChild(s);
+				}
+				function removeGaCookies() {
+					document.cookie.split("; ").forEach(function (item) {
+						var name = item.split("=")[0];
+						if (name === "_ga" || name.indexOf("_ga_") === 0 || name === "_gid") {
+							var host = location.hostname;
+							document.cookie = name + "=; path=/; max-age=0";
+							document.cookie = name + "=; path=/; max-age=0; domain=." + host.replace(/^www\./, "");
+						}
+					});
+				}
+				function show() {
+					if (banner) banner.hidden = false;
+				}
+				function choose(value) {
+					var before = read();
+					write(value);
+					if (banner) banner.hidden = true;
+					if (value === "granted") loadGa();
+					else {
+						removeGaCookies();
+						if (before === "granted") location.reload();
+					}
+				}
+
+				var choice = read();
+				if (choice === "granted") loadGa();
+				else if (choice !== "denied") show();
+
+				document.addEventListener("click", function (event) {
+					var target = event.target instanceof Element ? event.target : null;
+					if (!target) return;
+					var pick = target.closest("[data-consent-choice]");
+					if (pick) choose(pick.getAttribute("data-consent-choice"));
+					if (target.closest("[data-cookie-settings]")) show();
+				});
+			})();
+		</script>
+	)
+}
+
+<style is:global>
+	.kc {
+		position: fixed;
+		inset-inline: 0;
+		bottom: 0;
+		z-index: 60;
+		background: var(--kalon-black);
+		color: #fff;
+		box-shadow: 0 -6px 24px rgb(10 10 10 / 0.25);
+	}
+
+	.kc[hidden] {
+		display: none;
+	}
+
+	.kc__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 24px;
+		padding-block: 16px;
+	}
+
+	.kc__text {
+		flex: 1 1 420px;
+		margin: 0;
+		font-size: 14px;
+		line-height: 22px;
+	}
+
+	.kc__text a {
+		color: #fff;
+	}
+
+	.kc__actions {
+		display: flex;
+		gap: 10px;
+	}
+
+	.kc__btn {
+		padding: 11px 20px;
+		border: 2px solid var(--kalon-orange);
+		border-radius: 4px;
+		background: var(--kalon-orange);
+		color: #fff;
+		font: inherit;
+		font-size: 19px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.kc__btn--ghost {
+		border-color: #fff;
+		background: transparent;
+	}
+</style>

@@ -1,7 +1,7 @@
 ---
-import NotFound from "../../views/NotFound.astro";
-import TermArchive from "../../views/TermArchive.astro";
-import { loadTerm } from "../../views/loaders";
+import NotFound from "../../../views/NotFound.astro";
+import TermArchive from "../../../views/TermArchive.astro";
+import { loadTerm } from "../../../views/loaders";
 
 const { term, alternates } = await loadTerm(Astro, "category");
 ---

@@ -20,12 +20,14 @@ import {
 
 import {
 	getLocale,
+	homePath,
 	LOCALE_KEYS,
 	localizePath,
 	toLocale,
 	type Locale,
 } from "../i18n/locales";
 import { entryLocale, entryPath } from "../utils/entry-url";
+import { getPageIndex, HOME_SLUG, type PageIndex, type PageNode } from "../utils/page-paths";
 
 export type Alternates = Partial<Record<Locale, string>>;
 
@@ -145,4 +147,107 @@ export async function loadTerm(Astro: AstroGlobal, taxonomy: Taxonomy): Promise<
 /** The same root-relative path in every locale, for pages that exist in all of them. */
 export function pathAlternates(path: string): Alternates {
 	return Object.fromEntries(LOCALE_KEYS.map((locale) => [locale, localizePath(path, locale)]));
+}
+
+type PageLoad =
+	| {
+			entry: ContentEntry<InferCollectionData<"pages">>;
+			alternates: Alternates;
+			redirect?: undefined;
+	  }
+	| { entry: null; redirect: string; alternates?: undefined }
+	| { entry: null; redirect?: undefined; alternates?: undefined };
+
+async function findPage(locale: Locale, slug: string): Promise<[PageIndex, PageNode] | null> {
+	let index = await getPageIndex(locale);
+	let node = index.bySlug.get(slug);
+	if (!node) {
+		index = await getPageIndex(locale, { fresh: true });
+		node = index.bySlug.get(slug);
+	}
+	return node ? [index, node] : null;
+}
+
+/** The page's URL in every locale it is published in. */
+export async function pageAlternates(id: string, locale: Locale): Promise<Alternates> {
+	const alternates: Alternates = {};
+	const own = (await getPageIndex(locale)).pathOf(id);
+	if (own) alternates[locale] = own;
+	const { translations } = await getTranslations("pages", id);
+	await Promise.all(
+		translations
+			.filter((item) => item.status === "published" && toLocale(item.locale) !== locale)
+			.map(async (item) => {
+				const other = toLocale(item.locale);
+				const path = (await getPageIndex(other)).pathOf(item.id);
+				if (path) alternates[other] = path;
+			}),
+	);
+	return alternates;
+}
+
+/**
+ * Load the CMS page for a nested URL such as /en/about-us/our-story/.
+ *
+ * The last path segment picks the page; the rest must match its parent
+ * chain. Any other spelling of the address (a missing trailing slash, an
+ * old flat URL, a wrong parent) redirects to the page's canonical URL. A
+ * slug that only exists in the other language redirects to that page's
+ * translation in this locale, or else to the page's own URL. The "home"
+ * page and an empty path redirect to the locale's home page.
+ */
+export async function loadPageByPath(Astro: AstroGlobal): Promise<PageLoad> {
+	const locale = getLocale(Astro);
+	const raw = typeof Astro.params.path === "string" ? Astro.params.path : "";
+	const segments = raw
+		.split("/")
+		.filter(Boolean)
+		.map((segment) => decodeSlug(segment) ?? segment);
+	const slug = segments.at(-1);
+	if (!slug || slug === HOME_SLUG) return { entry: null, redirect: homePath(locale) };
+
+	const found = await findPage(locale, slug);
+	if (!found) {
+		for (const other of LOCALE_KEYS) {
+			if (other === locale) continue;
+			const elsewhere = await findPage(other, slug);
+			if (!elsewhere) continue;
+			const [otherIndex, otherNode] = elsewhere;
+			const alternates = await pageAlternates(otherNode.id, other);
+			const target = alternates[locale] ?? otherIndex.pathOf(otherNode.id);
+			if (target) return { entry: null, redirect: target };
+		}
+		return notFound(Astro);
+	}
+
+	const [index, node] = found;
+	const canonical = index.pathOf(node.id);
+	if (!canonical) return notFound(Astro);
+	if (Astro.url.pathname !== canonical) return { entry: null, redirect: canonical };
+
+	const { entry, error, cacheHint } = await getEmDashEntry("pages", node.id);
+	if (error) throw error;
+	if (!entry) return notFound(Astro);
+	if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+	return { entry, alternates: await pageAlternates(node.id, locale) };
+}
+
+/**
+ * Old flat page URLs (/pages/<slug>, /nl/pages/<slug>) from the blog
+ * template: the page's canonical nested URL, or null.
+ */
+export async function legacyPageRedirect(Astro: AstroGlobal): Promise<string | null> {
+	const locale = getLocale(Astro);
+	const slug = decodeSlug(Astro.params.slug);
+	if (!slug) return null;
+	for (const candidate of [locale, ...LOCALE_KEYS.filter((other) => other !== locale)]) {
+		const found = await findPage(candidate, slug);
+		if (!found) continue;
+		const [index, node] = found;
+		if (candidate === locale) return index.pathOf(node.id);
+		const alternates = await pageAlternates(node.id, candidate);
+		return alternates[locale] ?? index.pathOf(node.id);
+	}
+	return null;
 }

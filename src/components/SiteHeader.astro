@@ -1,0 +1,206 @@
+---
+/**
+ * Site header: black bar with the white logo, the CMS header menu (with
+ * dropdowns), the orange Donate button and the language link. On narrow
+ * screens the menu collapses behind a hamburger into a full-width list.
+ */
+import { Image } from "emdash/ui";
+
+import { homePath, LOCALES, type Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+import { containsCurrent, currentState, type NavItem } from "../utils/header-menu";
+import type { MediaValue } from "../utils/site-details";
+
+interface Props {
+	locale: Locale;
+	items: NavItem[];
+	/** The other language's version of this page, if the menu has a language slot. */
+	language?: { locale: Locale; href: string } | null;
+	logo?: MediaValue | null;
+	siteTitle: string;
+}
+
+const { locale, items, language, logo, siteTitle } = Astro.props;
+const t = useTranslations(locale);
+const pathname = Astro.url.pathname;
+const links = items.filter((item) => !item.isButton);
+const buttons = items.filter((item) => item.isButton);
+---
+
+<header class="kh" data-kh>
+	<div class="kh__bar kalon-container">
+		<a href={homePath(locale)} class="kh__logo" aria-label={t.homeLink}>
+			{
+				logo?.src || logo?.id ? (
+					<Image image={logo} alt={siteTitle} width={220} height={45} priority />
+				) : (
+					<span class="kh__wordmark">{siteTitle}</span>
+				)
+			}
+		</a>
+
+		<button
+			type="button"
+			class="kh__toggle"
+			aria-expanded="false"
+			aria-controls="kh-nav"
+			data-kh-toggle
+		>
+			<span class="kh__toggle-bars" aria-hidden="true"></span>
+			<span class="sr-only" data-open-label={t.openMenu} data-close-label={t.closeMenu}
+				>{t.openMenu}</span
+			>
+		</button>
+
+		<nav id="kh-nav" class="kh__nav" aria-label={t.mainNav}>
+			<ul class="kh__menu">
+				{
+					links.map((item) => {
+						const inSection = containsCurrent(item, pathname);
+						return (
+							<li class:list={["kh__item", { "has-children": item.children.length > 0 }]}>
+								{item.href ? (
+									<a
+										href={item.href}
+										target={item.target}
+										class:list={["kh__link", { "is-active": inSection }]}
+										aria-current={currentState(item.href, pathname) === "page" ? "page" : undefined}
+									>
+										{item.label}
+									</a>
+								) : (
+									<span class:list={["kh__link", "kh__label", { "is-active": inSection }]}>
+										{item.label}
+									</span>
+								)}
+								{item.children.length > 0 && (
+									<>
+										<button
+											type="button"
+											class="kh__sub-toggle"
+											aria-expanded="false"
+											data-kh-sub
+										>
+											<span class="sr-only">{t.showSubmenu(item.label)}</span>
+										</button>
+										<ul class="kh__dropdown">
+											{item.children.map((child) => (
+												<li>
+													{child.href ? (
+														<a
+															href={child.href}
+															target={child.target}
+															class="kh__droplink"
+															aria-current={
+																currentState(child.href, pathname) === "page" ? "page" : undefined
+															}
+														>
+															{child.label}
+														</a>
+													) : (
+														<span class="kh__droplink kh__label">{child.label}</span>
+													)}
+													{child.children.length > 0 && (
+														<ul class="kh__dropdown-sub">
+															{child.children.map((grand) => (
+																<li>
+																	{grand.href ? (
+																		<a
+																			href={grand.href}
+																			target={grand.target}
+																			class="kh__droplink"
+																			aria-current={
+																				currentState(grand.href, pathname) === "page"
+																					? "page"
+																					: undefined
+																			}
+																		>
+																			{grand.label}
+																		</a>
+																	) : (
+																		<span class="kh__droplink kh__label">{grand.label}</span>
+																	)}
+																</li>
+															))}
+														</ul>
+													)}
+												</li>
+											))}
+										</ul>
+									</>
+								)}
+							</li>
+						);
+					})
+				}
+				{
+					buttons.map((item) =>
+						item.href ? (
+							<li class="kh__item kh__item--button">
+								<a
+									href={item.href}
+									class="kh__donate"
+									aria-current={currentState(item.href, pathname) === "page" ? "page" : undefined}
+								>
+									{item.label}
+								</a>
+							</li>
+						) : null,
+					)
+				}
+				{
+					language && (
+						<li class="kh__item kh__item--lang">
+							<a
+								href={language.href}
+								class="kh__lang"
+								hreflang={LOCALES[language.locale].tag}
+								lang={LOCALES[language.locale].tag}
+								title={t.switchTo(LOCALES[language.locale].label)}
+							>
+								<span aria-hidden="true">{LOCALES[language.locale].short}</span>
+								<span class="sr-only">{LOCALES[language.locale].label}</span>
+							</a>
+						</li>
+					)
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<script>
+	// Hamburger menu and dropdown toggles (touch and keyboard). Hover and
+	// focus open dropdowns on desktop through CSS alone.
+	function setup() {
+		const header = document.querySelector<HTMLElement>("[data-kh]");
+		if (!header || header.dataset.ready) return;
+		header.dataset.ready = "1";
+		const toggle = header.querySelector<HTMLButtonElement>("[data-kh-toggle]");
+		const label = toggle?.querySelector<HTMLElement>(".sr-only");
+		toggle?.addEventListener("click", () => {
+			const open = toggle.getAttribute("aria-expanded") !== "true";
+			toggle.setAttribute("aria-expanded", String(open));
+			header.classList.toggle("is-open", open);
+			document.documentElement.classList.toggle("kh-locked", open);
+			if (label) label.textContent = (open ? label.dataset.closeLabel : label.dataset.openLabel) ?? "";
+		});
+		for (const button of header.querySelectorAll<HTMLButtonElement>("[data-kh-sub]")) {
+			button.addEventListener("click", () => {
+				const open = button.getAttribute("aria-expanded") !== "true";
+				button.setAttribute("aria-expanded", String(open));
+				button.closest(".kh__item")?.classList.toggle("is-expanded", open);
+			});
+		}
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "Escape") return;
+			for (const item of header.querySelectorAll(".kh__item.is-expanded")) {
+				item.classList.remove("is-expanded");
+				item.querySelector("[data-kh-sub]")?.setAttribute("aria-expanded", "false");
+			}
+			if (header.classList.contains("is-open")) toggle?.click();
+		});
+	}
+	setup();
+	document.addEventListener("astro:page-load", setup);
+</script>
