@@ -4,6 +4,8 @@
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	// Workers Paid only: raise CPU time per request from 30 s to 5 min for heavy imports.
+	"limits": { "cpu_ms": 300000 },
 	"d1_databases": [
 		{
 			"binding": "DB",
