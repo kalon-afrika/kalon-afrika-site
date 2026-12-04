@@ -17,6 +17,9 @@ importers:
       '@emdash-cms/cloudflare':
         specifier: ^1.7.0
         version: 1.7.0(9da0c3cdcf4e4ed0de5623f88b389083)
+      '@emdash-cms/plugin-forms':
+        specifier: 0.2.15
+        version: 0.2.15(fd2fb27efe4c9256f1d1f4b5393a1089)
       '@fontsource-variable/montserrat':
         specifier: ^5.3.0
         version: 5.3.0
@@ -603,6 +606,16 @@ packages:
 
   '@emdash-cms/gutenberg-to-portable-text@1.7.0':
     resolution: {integrity: sha512-5CmY3kdLpuFu4hzPVSJ/F+NQLHhsxr+bQMyvs9Io4VbJTJ6ehofybzrcWrDMzci1e8gcK/BHYmEBXu7KU8kyog==}
+
+  '@emdash-cms/plugin-forms@0.2.15':
+    resolution: {integrity: sha512-OpJtHS5w4Re63idsBUsQwn//acn/WDj9chn8WALupcoSEoTWqujb4VHGCvwdeG0UcqjR7EVmp0ZGoJ77dJsJSw==}
+    peerDependencies:
+      '@cloudflare/kumo': 2.19.0
+      '@lingui/react': ^5.9.4
+      '@phosphor-icons/react': ^2.1.10
+      astro: '>=6.0.0-beta.0'
+      emdash: '>=0.38.0'
+      react: ^18.0.0 || ^19.0.0
 
   '@emdash-cms/plugin-types@0.6.1':
     resolution: {integrity: sha512-Dlgn7+ke8g4ld+tIPl9dFpXTkzOMnoIkWs2nGF70/75u9eSuiUmScoN2RqJ4kEegZUeQxmhdbQqs70IRp3ytjQ==}
@@ -4664,6 +4677,16 @@ snapshots:
     dependencies:
       '@wordpress/block-serialization-default-parser': 5.57.0
       parse5: 7.3.0
+
+  '@emdash-cms/plugin-forms@0.2.15(fd2fb27efe4c9256f1d1f4b5393a1089)':
+    dependencies:
+      '@cloudflare/kumo': 2.19.0(@date-fns/tz@1.5.0)(@phosphor-icons/react@2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@types/react@19.3.3)(date-fns@4.4.0)(echarts@6.1.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(zod@4.6.7)
+      '@lingui/react': 5.9.5(react@19.2.4)
+      '@phosphor-icons/react': 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      astro: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      emdash: 1.7.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3)
+      react: 19.2.4
+      ulidx: 2.4.1
 
   '@emdash-cms/plugin-types@0.6.1':
     dependencies:

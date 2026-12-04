@@ -1,16 +1,21 @@
 ---
 /**
- * Analytics, as agreed in the design rules:
+ * Analytics and the cookie banner, as agreed in the design rules:
  *
  * - Cloudflare Web Analytics sets no cookies, so it loads for everyone.
  * - Google Analytics loads only after the visitor accepts the cookie
  *   banner. The choice is remembered for six months; the footer's
  *   "Cookie settings" button reopens the banner.
+ * - The same choice covers Google Maps (the Contact page map, see
+ *   GoogleMap.astro): after "Accept" maps load straight away, otherwise
+ *   only on a click. The banner fires a `kalon:consent` event so a map on
+ *   the page can load as soon as the visitor accepts.
  *
  * Both IDs are fields on the CMS "Site details" entry
  * (cf_analytics_token, ga_measurement_id), so the team can set or change
- * them without a deploy. An empty field switches that service off, and
- * without a GA ID there is no banner at all.
+ * them without a deploy. An empty field switches that service off. The
+ * banner opens by itself only on pages that use a Google service (GA set,
+ * or a map on the page); it names only the services in use.
  */
 import type { Locale } from "../i18n/locales";
 import { useTranslations } from "../i18n/ui";
@@ -42,94 +47,101 @@ const gaId = /^G-[A-Z0-9]+$/.test(gaRaw) ? gaRaw : null;
 	)
 }
 
-{
-	gaId && (
-		<div class="kc" data-consent hidden role="region" aria-label={t.cookieSettings}>
-			<div class="kc__inner kalon-container">
-				<p class="kc__text">
-					{t.consentText}{" "}
-					{privacyHref && <a href={privacyHref}>{t.privacyPolicy}</a>}
-				</p>
-				<div class="kc__actions">
-					<button type="button" class="kc__btn kc__btn--ghost" data-consent-choice="denied">
-						{t.consentDecline}
-					</button>
-					<button type="button" class="kc__btn" data-consent-choice="granted">
-						{t.consentAccept}
-					</button>
-				</div>
-			</div>
+<div class="kc" data-consent hidden role="region" aria-label={t.cookieSettings}>
+	<div class="kc__inner kalon-container">
+		<p class="kc__text">
+			{t.consentIntro}{" "}
+			{/* One line: whitespace between these spans would show before the full stop. */}
+			{gaId && <span data-consent-ga>{t.consentGa}</span>}<span data-consent-and hidden>{` ${t.consentAnd} `}</span><span data-consent-maps hidden>{t.consentMaps}</span>. {t.consentOutro}{" "}
+			{privacyHref && <a href={privacyHref}>{t.privacyPolicy}</a>}
+		</p>
+		<div class="kc__actions">
+			<button type="button" class="kc__btn kc__btn--ghost" data-consent-choice="denied">
+				{t.consentDecline}
+			</button>
+			<button type="button" class="kc__btn" data-consent-choice="granted">
+				{t.consentAccept}
+			</button>
 		</div>
-		<script is:inline define:vars={{ gaId }}>
-			(function () {
-				var KEY = "kalon_consent";
-				var MAX_AGE = 60 * 60 * 24 * 182;
-				var banner = document.querySelector("[data-consent]");
-				var loaded = false;
+	</div>
+</div>
+<script is:inline define:vars={{ gaId }}>
+	(function () {
+		var KEY = "kalon_consent";
+		var MAX_AGE = 60 * 60 * 24 * 182;
+		var banner = document.querySelector("[data-consent]");
+		var hasMap = !!document.querySelector("[data-map]");
+		var loaded = false;
 
-				function read() {
-					var row = document.cookie.split("; ").find(function (item) {
-						return item.indexOf(KEY + "=") === 0;
-					});
-					return row ? row.slice(KEY.length + 1) : null;
-				}
-				function write(value) {
-					var secure = location.protocol === "https:" ? "; Secure" : "";
-					document.cookie = KEY + "=" + value + "; path=/; max-age=" + MAX_AGE + "; SameSite=Lax" + secure;
-				}
-				function loadGa() {
-					if (loaded) return;
-					loaded = true;
-					window.dataLayer = window.dataLayer || [];
-					window.gtag = function () {
-						window.dataLayer.push(arguments);
-					};
-					window.gtag("js", new Date());
-					window.gtag("config", gaId, { anonymize_ip: true });
-					var s = document.createElement("script");
-					s.async = true;
-					s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
-					document.head.appendChild(s);
-				}
-				function removeGaCookies() {
-					document.cookie.split("; ").forEach(function (item) {
-						var name = item.split("=")[0];
-						if (name === "_ga" || name.indexOf("_ga_") === 0 || name === "_gid") {
-							var host = location.hostname;
-							document.cookie = name + "=; path=/; max-age=0";
-							document.cookie = name + "=; path=/; max-age=0; domain=." + host.replace(/^www\./, "");
-						}
-					});
-				}
-				function show() {
-					if (banner) banner.hidden = false;
-				}
-				function choose(value) {
-					var before = read();
-					write(value);
-					if (banner) banner.hidden = true;
-					if (value === "granted") loadGa();
-					else {
-						removeGaCookies();
-						if (before === "granted") location.reload();
-					}
-				}
+		// Name only the services in use. Without GA or a map on this page
+		// (banner reopened from the footer) the choice is about the map.
+		var mapsPhrase = document.querySelector("[data-consent-maps]");
+		var andPhrase = document.querySelector("[data-consent-and]");
+		if (mapsPhrase && (hasMap || !gaId)) mapsPhrase.hidden = false;
+		if (andPhrase && gaId && hasMap) andPhrase.hidden = false;
 
-				var choice = read();
-				if (choice === "granted") loadGa();
-				else if (choice !== "denied") show();
+		function read() {
+			var row = document.cookie.split("; ").find(function (item) {
+				return item.indexOf(KEY + "=") === 0;
+			});
+			return row ? row.slice(KEY.length + 1) : null;
+		}
+		function write(value) {
+			var secure = location.protocol === "https:" ? "; Secure" : "";
+			document.cookie = KEY + "=" + value + "; path=/; max-age=" + MAX_AGE + "; SameSite=Lax" + secure;
+		}
+		function loadGa() {
+			if (loaded || !gaId) return;
+			loaded = true;
+			window.dataLayer = window.dataLayer || [];
+			window.gtag = function () {
+				window.dataLayer.push(arguments);
+			};
+			window.gtag("js", new Date());
+			window.gtag("config", gaId, { anonymize_ip: true });
+			var s = document.createElement("script");
+			s.async = true;
+			s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
+			document.head.appendChild(s);
+		}
+		function removeGaCookies() {
+			document.cookie.split("; ").forEach(function (item) {
+				var name = item.split("=")[0];
+				if (name === "_ga" || name.indexOf("_ga_") === 0 || name === "_gid") {
+					var host = location.hostname;
+					document.cookie = name + "=; path=/; max-age=0";
+					document.cookie = name + "=; path=/; max-age=0; domain=." + host.replace(/^www\./, "");
+				}
+			});
+		}
+		function show() {
+			if (banner) banner.hidden = false;
+		}
+		function choose(value) {
+			var before = read();
+			write(value);
+			if (banner) banner.hidden = true;
+			document.dispatchEvent(new CustomEvent("kalon:consent", { detail: value }));
+			if (value === "granted") loadGa();
+			else {
+				removeGaCookies();
+				if (before === "granted") location.reload();
+			}
+		}
 
-				document.addEventListener("click", function (event) {
-					var target = event.target instanceof Element ? event.target : null;
-					if (!target) return;
-					var pick = target.closest("[data-consent-choice]");
-					if (pick) choose(pick.getAttribute("data-consent-choice"));
-					if (target.closest("[data-cookie-settings]")) show();
-				});
-			})();
-		</script>
-	)
-}
+		var choice = read();
+		if (choice === "granted") loadGa();
+		else if (choice !== "denied" && (gaId || hasMap)) show();
+
+		document.addEventListener("click", function (event) {
+			var target = event.target instanceof Element ? event.target : null;
+			if (!target) return;
+			var pick = target.closest("[data-consent-choice]");
+			if (pick) choose(pick.getAttribute("data-consent-choice"));
+			if (target.closest("[data-cookie-settings]")) show();
+		});
+	})();
+</script>
 
 <style is:global>
 	.kc {

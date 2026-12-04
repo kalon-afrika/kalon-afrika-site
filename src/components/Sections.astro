@@ -15,6 +15,7 @@ import VideoSection from "./sections/VideoSection.astro";
 import TeamGrid from "./sections/TeamGrid.astro";
 import SponsorList from "./sections/SponsorList.astro";
 import DonateDetails from "./sections/DonateDetails.astro";
+import ContactDetails from "./sections/ContactDetails.astro";
 import "../styles/sections.css";
 
 interface Block {
@@ -78,6 +79,8 @@ const firstHero = (blocks ?? []).find((block) => block._type === "hero")?._key;
 				return <SponsorList block={block as never} locale={locale} />;
 			case "donate_details":
 				return <DonateDetails block={block as never} locale={locale} />;
+			case "contact_details":
+				return <ContactDetails block={block as never} locale={locale} />;
 			default:
 				return null;
 		}

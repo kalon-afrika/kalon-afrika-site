@@ -44,7 +44,7 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate) are done; the contact form (PR 4b), news and events (PR 5) still use template views until their pull requests land.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate) and the contact page with its form are done; news and events (PR 5) still use template views until their pull request lands.
 
 ## Pages
 
@@ -73,7 +73,7 @@ English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only
 
 - `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
 - `pages` collection: `title`, `content` (Portable Text), `sections` (blocks), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
-- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`, `team_grid`, `sponsor_list`, `donate_details` (shows account number, reference and tax notice from Site details; giving levels are edited on the block). Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
+- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`, `team_grid`, `sponsor_list`, `donate_details` (shows account number, reference and tax notice from Site details; giving levels are edited on the block), `contact_details` (Belgium/Uganda details from Site details, a Forms plugin form picked by slug, and the Uganda map via `src/components/GoogleMap.astro`). Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
 - `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
 - Single `primary` menu (Home, About, Posts by default).
@@ -151,15 +151,17 @@ Keep the old WordPress addresses exactly, with nested paths and trailing slashes
 
 ### Privacy and third parties
 
-- YouTube (use `youtube-nocookie.com`) and Google Maps load only after a click, with a line saying what will load.
+- YouTube (use `youtube-nocookie.com`) loads only after a click, with a line saying what will load. Google Maps loads after the visitor accepted the cookie banner, or else on a "Show map" click; an "Open in Google Maps" link is always shown. The banner fires a `kalon:consent` event and names only the Google services the page uses.
 - **Cloudflare Web Analytics** runs for everyone (no cookies). **Google Analytics** loads only after the visitor accepts the cookie banner; the "Cookie settings" footer link reopens the choice. No other trackers. The privacy policy must match what the site actually loads.
 - Both IDs are Site details fields (`cf_analytics_token`, `ga_measurement_id`); an empty field switches that service off. See `src/components/Analytics.astro`.
 
 ### Contact form and e-mail
 
-- Fields Name, Email, Subject, Message, all required. Spam protection with Cloudflare Turnstile.
-- Every submission is stored in the CMS **and** e-mailed through Google Workspace SMTP. The e-mail is *from* the Workspace account; the visitor's address goes in **Reply-To**, never in From (that would fail DMARC).
-- SMTP and Turnstile secrets are Worker secrets (`wrangler secret put`), never committed and never in `wrangler.jsonc`.
+- Built with the **EmDash Forms plugin** (`@emdash-cms/plugin-forms`, registered in `astro.config.mjs`): one form per language (slugs `contact-en`, `contact-nl`), edited under **Forms** in the admin; submissions are stored there (inbox, CSV export). The `contact_details` block embeds the form by slug. The plugin's few fixed English browser messages are swapped for `ui.ts` strings in `ContactDetails.astro`.
+- Fields Name, Email, Subject, Message, all required. Spam protection with Cloudflare Turnstile. No auto-reply to visitors.
+- Every submission is stored in the CMS **and** e-mailed to info@kalonafrika.org through Google Workspace SMTP, using EmDash's built-in SMTP sender. The e-mail is *from* website@kalonafrika.org; the visitor's address goes in **Reply-To**, never in From (that would fail DMARC).
+- SMTP settings are `EMAIL_SMTP_*` vars in `wrangler.jsonc` (no secrets there). Secrets: the Google app password is the Worker secret `EMAIL_SMTP_PASS`; `EMDASH_ENCRYPTION_KEY` is a Worker secret too (never replace it: settings encrypted with it become unreadable). The Turnstile site key and secret are entered in the admin under **Forms → Settings**, where the plugin stores the secret encrypted with that key. Never commit any of them.
+- Mail can't be tested from a cloud session (no outbound SMTP); in local dev EmDash logs each e-mail to the dev server console instead.
 - **Never enable Cloudflare Email Routing on kalonafrika.org**: it replaces the MX records, and the foundation's mail runs on Google Workspace. Don't add Cloudflare to the SPF record.
 
 ### Working on content

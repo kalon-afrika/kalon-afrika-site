@@ -1,0 +1,190 @@
+---
+/**
+ * Google Map that respects the cookie choice. Nothing is requested from
+ * Google until the visitor has accepted the cookie banner (then the map
+ * loads straight away, also right after they click "Accept") or clicks
+ * "Show map" for this one map. A line says what will load. The "Open in
+ * Google Maps" link is a plain link, so it is always there.
+ *
+ * `embed` is what editors copy from Google Maps (Share, Embed a map, Copy
+ * HTML): the whole <iframe> code or just its src. Only google.com/maps
+ * embed addresses are used; anything else shows no map.
+ */
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+	embed: string | null | undefined;
+	link?: string | null;
+	title?: string | null;
+	locale: Locale;
+}
+
+const { embed, link, title, locale } = Astro.props;
+const t = useTranslations(locale);
+const label = title || t.mapTitle;
+
+/** The embed address from an <iframe> snippet or a bare URL, if it is a Google Maps embed. */
+function embedSrc(value: string | null | undefined): string | null {
+	if (!value) return null;
+	const raw = value.includes("<iframe") ? /\ssrc=["']([^"']+)["']/i.exec(value)?.[1] : value.trim();
+	if (!raw) return null;
+	try {
+		const url = new URL(raw.replaceAll("&amp;", "&"));
+		const host = url.hostname.replace(/^(www|maps)\./, "");
+		if (url.protocol !== "https:" || host !== "google.com") return null;
+		const isEmbed = url.pathname.startsWith("/maps/embed") || url.searchParams.get("output") === "embed";
+		return isEmbed ? url.toString() : null;
+	} catch {
+		return null;
+	}
+}
+
+/** The "open in Google Maps" link, if it points at Google Maps. */
+function mapsLink(value: string | null | undefined): string | null {
+	if (!value) return null;
+	try {
+		const url = new URL(value.trim());
+		const host = url.hostname.replace(/^www\./, "");
+		const ok =
+			host === "maps.app.goo.gl" ||
+			host === "maps.google.com" ||
+			(host === "goo.gl" && url.pathname.startsWith("/maps")) ||
+			(host === "google.com" && url.pathname.startsWith("/maps"));
+		return url.protocol === "https:" && ok ? url.toString() : null;
+	} catch {
+		return null;
+	}
+}
+
+const src = embedSrc(embed);
+const href = mapsLink(link);
+---
+
+{
+	(src || href) && (
+		<div class="gmap-wrap">
+			{src && (
+				<div class="gmap" data-map data-map-src={src} data-map-title={label}>
+					<div class="gmap__cover">
+						<svg class="gmap__pin" viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								fill="currentColor"
+								d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+							/>
+						</svg>
+						<button type="button" class="gmap__show" data-map-show>
+							{t.showMap}
+						</button>
+						<p class="gmap__note">{t.mapNotice}</p>
+					</div>
+				</div>
+			)}
+			{href && (
+				<p class="gmap__link">
+					<a href={href} target="_blank" rel="noopener">
+						{t.openInGoogleMaps}
+					</a>
+				</p>
+			)}
+		</div>
+	)
+}
+
+<script>
+	function load(root: HTMLElement) {
+		const src = root.dataset.mapSrc;
+		if (!src || root.dataset.loaded) return;
+		root.dataset.loaded = "1";
+		const frame = document.createElement("iframe");
+		frame.src = src;
+		frame.title = root.dataset.mapTitle ?? "Google Maps";
+		frame.loading = "lazy";
+		frame.referrerPolicy = "no-referrer-when-downgrade";
+		frame.allowFullscreen = true;
+		frame.className = "gmap__frame";
+		root.replaceChildren(frame);
+	}
+	const loadAll = () => document.querySelectorAll<HTMLElement>("[data-map]").forEach(load);
+	const consented = () => document.cookie.split("; ").includes("kalon_consent=granted");
+
+	if (consented()) loadAll();
+	document.addEventListener("kalon:consent", (event) => {
+		if ((event as CustomEvent<string>).detail === "granted") loadAll();
+	});
+	document.addEventListener("click", (event) => {
+		const button = event.target instanceof Element ? event.target.closest("[data-map-show]") : null;
+		const root = button?.closest<HTMLElement>("[data-map]");
+		if (root) load(root);
+	});
+</script>
+
+<style is:global>
+	.gmap {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--kalon-line);
+		border-radius: 10px;
+		background: #f4f3f1;
+		aspect-ratio: 2 / 1;
+	}
+
+	@media (max-width: 600px) {
+		.gmap {
+			aspect-ratio: 4 / 3;
+		}
+	}
+
+	.gmap__cover {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		padding: 20px;
+		text-align: center;
+	}
+
+	.gmap__pin {
+		width: 40px;
+		height: 40px;
+		color: var(--kalon-orange);
+	}
+
+	.gmap__show {
+		padding: 12px 22px;
+		border: 0;
+		border-radius: 4px;
+		background: var(--kalon-orange);
+		color: #fff;
+		font: inherit;
+		font-size: 19px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.gmap__show:hover {
+		background: var(--kalon-orange-hover);
+	}
+
+	.gmap__note {
+		max-width: 46ch;
+		margin: 0;
+		font-size: 13px;
+		line-height: 20px;
+	}
+
+	.gmap__frame {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.gmap__link {
+		margin: 10px 0 0;
+	}
+</style>
