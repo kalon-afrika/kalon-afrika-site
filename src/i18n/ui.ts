@@ -47,6 +47,14 @@ const en = {
 		"With your permission we use Google Analytics to see how visitors use this site. It sets cookies. You can change your choice at any time under Cookie settings.",
 	consentAccept: "Accept",
 	consentDecline: "Decline",
+
+	// Home sections
+	noticeEyebrow: "Notice",
+	readFullNotice: "Read the full notice",
+	hideFullNotice: "Hide the full notice",
+	playVideo: (title: string) => `Play video: ${title}`,
+	videoNotice: "Plays on YouTube. Clicking loads content from youtube.com.",
+	videoFallbackTitle: "Video",
 	homeLink: "Kalon Afrika Foundation, home",
 	whatsapp: "WhatsApp",
 	facebook: "Facebook",
@@ -192,6 +200,14 @@ const nl = {
 		"Met je toestemming gebruiken we Google Analytics om te zien hoe bezoekers deze site gebruiken. Daarvoor worden cookies geplaatst. Je kan je keuze altijd wijzigen via Cookie-instellingen.",
 	consentAccept: "Aanvaarden",
 	consentDecline: "Weigeren",
+
+	// Home sections
+	noticeEyebrow: "Mededeling",
+	readFullNotice: "Lees de volledige mededeling",
+	hideFullNotice: "Verberg de volledige mededeling",
+	playVideo: (title: string) => `Video afspelen: ${title}`,
+	videoNotice: "Speelt af via YouTube. Klikken laadt inhoud van youtube.com.",
+	videoFallbackTitle: "Video",
 	homeLink: "Kalon Afrika Foundation, home",
 	whatsapp: "WhatsApp",
 	facebook: "Facebook",

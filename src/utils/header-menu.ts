@@ -14,7 +14,7 @@
 import { getMenu } from "emdash";
 
 import type { Locale } from "../i18n/locales";
-import { pagePathBySlug } from "./page-paths";
+import { resolveHref } from "./links";
 
 /** CMS menu name per locale (both were imported from WordPress). */
 const MENU_NAMES: Record<Locale, string> = {
@@ -22,12 +22,8 @@ const MENU_NAMES: Record<Locale, string> = {
 	nl: "nederlands-menu-header",
 };
 
-/** Hosts of the old site whose links are rewritten to this site. */
-const OLD_SITE_HOSTS = new Set(["kalonafrika.org", "www.kalonafrika.org"]);
-
 const LANGUAGE_SLOT = "#pll_switcher";
 const BUTTON_CLASS = "menu-button";
-const PAGE_URL = /^\/(?:(?:en|nl)\/)?pages\/([^/?#]+)\/?$/;
 
 export interface NavItem {
 	id: string;
@@ -52,22 +48,6 @@ interface RawItem {
 	target?: string;
 	cssClasses?: string;
 	children: RawItem[];
-}
-
-async function resolveHref(url: string, locale: Locale): Promise<string | null> {
-	if (!url || url === "#") return null;
-	const page = PAGE_URL.exec(url);
-	if (page) return (await pagePathBySlug(locale, decodeURIComponent(page[1]))) ?? url;
-	try {
-		const parsed = new URL(url);
-		if (OLD_SITE_HOSTS.has(parsed.hostname)) {
-			const path = parsed.pathname.endsWith("/") ? parsed.pathname : `${parsed.pathname}/`;
-			return `${path}${parsed.search}${parsed.hash}`;
-		}
-	} catch {
-		// Relative URL: keep as entered.
-	}
-	return url;
 }
 
 async function toNavItems(items: RawItem[], locale: Locale): Promise<NavItem[]> {

@@ -1,0 +1,20 @@
+---
+import type { Locale } from "../../i18n/locales";
+import { resolveHref } from "../../utils/links";
+
+interface Props {
+	block: { heading?: string; body?: string | null; button_label?: string | null; button_url?: string | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const href = await resolveHref(block.button_url, locale);
+---
+
+<section class="s-band">
+	<div class="kalon-container s-band__inner">
+		<h2 class="s-band__title">{block.heading}</h2>
+		{block.body && <p class="s-band__text">{block.body}</p>}
+		{href && block.button_label && <a href={href} class="k-btn">{block.button_label}</a>}
+	</div>
+</section>

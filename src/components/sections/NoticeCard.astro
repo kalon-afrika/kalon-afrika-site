@@ -1,0 +1,40 @@
+---
+import { PortableText } from "emdash/ui";
+
+import { localeTag, type Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { formatDate } from "../../utils/locale";
+
+interface Props {
+	block: { title?: string; date?: string | Date | null; summary?: string | null; full_text?: unknown[] | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const date = block.date ? new Date(block.date) : null;
+const hasDate = date && !Number.isNaN(date.getTime());
+const hasFullText = Array.isArray(block.full_text) && block.full_text.length > 0;
+---
+
+<article class="s-card s-notice">
+	<div class="s-card__meta">
+		<span class="eyebrow-k">{t.noticeEyebrow}</span>
+		{hasDate && <time datetime={date!.toISOString().slice(0, 10)}>{formatDate(date!, "long", localeTag(locale))}</time>}
+	</div>
+	<h3 class="s-card__title">{block.title}</h3>
+	{block.summary && <p>{block.summary}</p>}
+	{
+		hasFullText && (
+			<details class="s-notice__more">
+				<summary>
+					<span class="s-notice__open">{t.readFullNotice}</span>
+					<span class="s-notice__close">{t.hideFullNotice}</span>
+				</summary>
+				<div class="prose s-notice__body">
+					<PortableText value={block.full_text} />
+				</div>
+			</details>
+		)
+	}
+</article>

@@ -44,13 +44,13 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics) and page routing are done; the home page, page types, news and events still use template views until their pull requests land.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing and the home page are done; inner page types, news and events still use template views until their pull requests land.
 
 ## Pages
 
 | Page | Path | Route file |
 | --- | --- | --- |
-| Home | `/` (English), `/nl/` (Dutch) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
+| Home | `/` (English), `/nl/` (Dutch): the CMS page with slug `home`, rendered from its Sections (`src/views/Home.astro`) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
 | CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/` | `src/pages/{en,nl}/[...path].astro` |
 | Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
 | Template blog routes (until PR 5) | `/en/posts`, `/en/search`, `/en/category/…`, `/en/tag/…`, `/en/rss.xml` and the `/nl/` mirrors | `src/pages/{en,nl}/…` |
@@ -71,7 +71,8 @@ English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only
 ## Schema
 
 - `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
-- `pages` collection: `title`, `content` (Portable Text), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
+- `pages` collection: `title`, `content` (Portable Text), `sections` (blocks), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
+- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`. Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
 - `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
 - Single `primary` menu (Home, About, Posts by default).

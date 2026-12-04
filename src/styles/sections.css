@@ -1,0 +1,284 @@
+/*
+  sections.css -- the page section blocks (home page and others).
+  Brand values come from theme.css; see "Design rules" in AGENTS.md.
+*/
+
+/* Shared */
+.k-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 13px 24px;
+	border: 2px solid var(--kalon-orange);
+	border-radius: 4px;
+	background: var(--kalon-orange);
+	color: #fff;
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.1;
+	text-decoration: none;
+}
+
+.k-btn:hover {
+	background: var(--kalon-orange-hover);
+	border-color: var(--kalon-orange-hover);
+}
+
+.k-btn--outline {
+	border-color: #fff;
+	background: transparent;
+}
+
+.k-btn--outline:hover {
+	border-color: #fff;
+	background: rgb(255 255 255 / 0.12);
+}
+
+.eyebrow-k {
+	color: var(--kalon-orange);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.s-section {
+	padding-block: 64px;
+}
+
+.s-section + .s-section {
+	padding-top: 0;
+}
+
+.s-heading {
+	margin: 0 0 8px;
+	color: var(--kalon-heading);
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+/* Hero */
+.s-hero {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	min-height: 620px;
+	overflow: hidden;
+	background: var(--kalon-black);
+	color: #fff;
+}
+
+.s-hero__img {
+	position: absolute;
+	inset: 0;
+	width: 100% !important;
+	max-width: none !important;
+	height: 100% !important;
+	object-fit: cover;
+}
+
+.s-hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgb(10 10 10 / 0.85), rgb(10 10 10 / 0.15) 70%);
+}
+
+.s-hero__content {
+	position: relative;
+	z-index: 1;
+	padding-block: 72px;
+}
+
+.s-hero__title {
+	max-width: 14ch;
+	margin: 0 0 16px;
+	color: #fff;
+	font-size: 60px;
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+}
+
+.s-hero__sub {
+	max-width: 46ch;
+	margin: 0 0 24px;
+	font-size: 18px;
+	line-height: 28px;
+}
+
+/* Statement band */
+.s-band {
+	background: var(--kalon-black);
+	color: #fff;
+	text-align: center;
+}
+
+.s-band__inner {
+	padding-block: 56px;
+}
+
+.s-band__title {
+	margin: 0 0 12px;
+	color: #fff;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.s-band__text {
+	max-width: 52ch;
+	margin: 0 auto 24px;
+	font-size: 18px;
+	line-height: 30px;
+}
+
+/* Cards */
+.s-cards {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px;
+	align-items: stretch;
+}
+
+.s-cards--single {
+	grid-template-columns: minmax(0, 820px);
+	justify-content: center;
+}
+
+.s-card {
+	display: flex;
+	flex-direction: column;
+	padding: 28px;
+	border: 1px solid var(--kalon-line);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.s-card__meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+	font-size: 13px;
+}
+
+.s-card__title {
+	margin: 0 0 10px;
+	color: var(--kalon-heading);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.s-card p {
+	margin: 0 0 12px;
+}
+
+.s-story .yt {
+	margin: 4px 0 18px;
+}
+
+.s-notice__more summary {
+	color: var(--kalon-orange);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.s-notice__more summary::-webkit-details-marker {
+	display: none;
+}
+
+.s-notice__close,
+.s-notice__more[open] .s-notice__open {
+	display: none;
+}
+
+.s-notice__more[open] .s-notice__close {
+	display: inline;
+}
+
+.s-notice__body {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--kalon-line);
+}
+
+/* Video */
+.s-video__head {
+	margin-bottom: 20px;
+}
+
+.s-video__sub {
+	margin: 0;
+	color: var(--kalon-body);
+}
+
+/* Next event (fallback) and text section */
+.s-next {
+	text-align: center;
+}
+
+.s-next__text {
+	max-width: 60ch;
+	margin: 0 auto 20px;
+	color: var(--kalon-heading);
+	font-weight: 600;
+}
+
+.s-text {
+	max-width: var(--kalon-measure);
+}
+
+.s-text .k-btn {
+	margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+	.s-cards {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+}
+
+@media (max-width: 600px) {
+	.s-section {
+		padding-block: 40px;
+	}
+
+	.s-hero {
+		min-height: 520px;
+	}
+
+	.s-hero__content {
+		padding-block: 40px;
+	}
+
+	.s-hero__title {
+		font-size: 34px;
+	}
+
+	.s-hero__sub,
+	.s-band__text {
+		font-size: 16px;
+		line-height: 26px;
+	}
+
+	.s-band__title,
+	.s-heading {
+		font-size: 24px;
+	}
+
+	.s-card {
+		padding: 22px;
+	}
+
+	.k-btn {
+		font-size: 18px;
+		padding: 13px 20px;
+	}
+}
