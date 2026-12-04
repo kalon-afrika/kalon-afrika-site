@@ -66,3 +66,4 @@ The first deployment provisions the named D1 database and R2 bucket from `wrangl
 - [Node.js variant](../blog) -- same template using SQLite and local file storage
 - [All templates](../)
 - [EmDash documentation](https://docs.emdashcms.com/)
+- test
