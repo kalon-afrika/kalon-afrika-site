@@ -1,0 +1,55 @@
+---
+import { Image } from "emdash/ui";
+
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { resolveHref } from "../../utils/links";
+import type { MediaValue } from "../../utils/site-details";
+
+interface Sponsor {
+	name?: string;
+	logo?: MediaValue | null;
+	description?: string | null;
+	website?: string | null;
+}
+
+interface Props {
+	block: { heading?: string | null; sponsors?: Sponsor[] | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const sponsors = await Promise.all(
+	(block.sponsors ?? [])
+		.filter((sponsor) => sponsor.name)
+		.map(async (sponsor) => ({ ...sponsor, href: await resolveHref(sponsor.website, locale) })),
+);
+---
+
+{
+	sponsors.length > 0 && (
+		<section class="s-section kalon-container">
+			{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+			<ul class="s-sponsors">
+				{sponsors.map((sponsor) => (
+					<li class="s-card s-sponsor">
+						<div class="s-sponsor__logo">
+							{sponsor.logo?.src || sponsor.logo?.id ? (
+								<Image image={sponsor.logo} alt={sponsor.name} width={360} height={120} />
+							) : null}
+						</div>
+						<h3 class="s-card__title">{sponsor.name}</h3>
+						{sponsor.description && <p>{sponsor.description}</p>}
+						{sponsor.href && (
+							<a href={sponsor.href} rel="noopener" target="_blank">
+								{t.visitWebsite}
+								<span class="sr-only"> ({sponsor.name})</span>
+							</a>
+						)}
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

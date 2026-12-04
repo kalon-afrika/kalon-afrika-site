@@ -48,6 +48,15 @@ const en = {
 	consentAccept: "Accept",
 	consentDecline: "Decline",
 
+	// Inner pages
+	breadcrumbs: "Breadcrumbs",
+	home: "Home",
+	residence: "Place of residence",
+	readQuote: (name: string) => `Read ${name}'s words`,
+	visitWebsite: "Visit website",
+	accountNumber: "Account number",
+	paymentReference: "Reference",
+
 	// Home sections
 	noticeEyebrow: "Notice",
 	readFullNotice: "Read the full notice",
@@ -200,6 +209,15 @@ const nl = {
 		"Met je toestemming gebruiken we Google Analytics om te zien hoe bezoekers deze site gebruiken. Daarvoor worden cookies geplaatst. Je kan je keuze altijd wijzigen via Cookie-instellingen.",
 	consentAccept: "Aanvaarden",
 	consentDecline: "Weigeren",
+
+	// Inner pages
+	breadcrumbs: "Kruimelpad",
+	home: "Home",
+	residence: "Woonplaats",
+	readQuote: (name: string) => `Lees de woorden van ${name}`,
+	visitWebsite: "Bezoek website",
+	accountNumber: "Rekeningnummer",
+	paymentReference: "Mededeling",
 
 	// Home sections
 	noticeEyebrow: "Mededeling",

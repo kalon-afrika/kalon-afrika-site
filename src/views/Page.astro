@@ -1,4 +1,10 @@
 ---
+/**
+ * Inner page (direction A): black title band with breadcrumbs and the page
+ * title, then a two-column layout: the section's side menu (the other
+ * pages under the same header-menu item; a scrolling tab row on phones)
+ * and the page body: its rich text, then its "Sections" blocks.
+ */
 import {
 	getSeoMeta,
 	getSiteSettings,
@@ -6,10 +12,16 @@ import {
 	type InferCollectionData,
 } from "emdash";
 import { PortableText } from "emdash/ui";
+
 import Base from "../layouts/Base.astro";
+import Sections from "../components/Sections.astro";
+import { getLocale, homePath } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
 import { entrySlug } from "../utils/entry-url";
-import type { Alternates } from "./loaders";
+import { currentState, getHeaderMenu, menuTrail, type NavItem } from "../utils/header-menu";
+import { getPageIndex } from "../utils/page-paths";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import type { Alternates } from "./loaders";
 import "../styles/prose.css";
 
 interface Props {
@@ -19,12 +31,42 @@ interface Props {
 }
 
 const { page, alternates } = Astro.props;
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
-const seo = getSeoMeta(page, {
-	siteTitle,
-	siteUrl: Astro.url.origin,
-	path: Astro.url.pathname,
-});
+const locale = getLocale(Astro);
+const t = useTranslations(locale);
+const pathname = Astro.url.pathname;
+const [settings, headerMenu, index] = await Promise.all([
+	getSiteSettings(),
+	getHeaderMenu(locale),
+	getPageIndex(locale),
+]);
+const { siteTitle } = resolveBlogSiteIdentity(settings);
+const seo = getSeoMeta(page, { siteTitle, siteUrl: Astro.url.origin, path: pathname });
+
+// Breadcrumbs and side menu from the header menu; pages outside the menu
+// fall back to their parent chain.
+const trail = menuTrail(headerMenu.items, pathname);
+type Crumb = { label: string; href: string | null };
+let crumbs: Crumb[];
+if (trail.length) {
+	crumbs = trail.slice(0, -1).map((item) => ({ label: item.label, href: item.href }));
+} else {
+	crumbs = [];
+	let parentId = index.byId.get(page.data.id)?.parentId ?? null;
+	const seen = new Set<string>();
+	while (parentId && !seen.has(parentId)) {
+		seen.add(parentId);
+		const parent = index.byId.get(parentId);
+		if (!parent) break;
+		crumbs.unshift({ label: parent.title, href: index.pathOf(parent.id) });
+		parentId = parent.parentId;
+	}
+}
+const section: NavItem | undefined = trail.length > 1 ? trail[0] : undefined;
+const sideItems = section?.children ?? [];
+
+const data = page.data as unknown as { content?: unknown[]; sections?: { _type: string; _key: string }[] };
+const hasText = Array.isArray(data.content) && data.content.length > 0;
+const sections = data.sections ?? [];
 ---
 
 <Base
@@ -36,46 +78,233 @@ const seo = getSeoMeta(page, {
 	content={{ collection: "pages", id: page.data.id, slug: entrySlug(page) }}
 	alternates={alternates}
 >
-	<article class="band page">
-		<div class="frame page__layout">
-			<header class="page__header">
-				<h1 class="page__title" {...page.edit.title}>{page.data.title}</h1>
-			</header>
-
-			<div class="prose page__body" {...page.edit.content}>
-				<PortableText value={page.data.content} />
-			</div>
+	<section class="pt-band">
+		<div class="kalon-container">
+			<nav class="pt-crumbs" aria-label={t.breadcrumbs}>
+				<ol>
+					<li><a href={homePath(locale)}>{t.home}</a></li>
+					{crumbs.map((crumb) => (
+						<li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span>{crumb.label}</span>}</li>
+					))}
+					<li aria-current="page">{page.data.title}</li>
+				</ol>
+			</nav>
+			<h1 class="pt-title" {...page.edit.title}>{page.data.title}</h1>
 		</div>
-	</article>
+	</section>
+
+	<div class:list={["kalon-container", "pt-layout", { "pt-layout--side": sideItems.length > 0 }]}>
+		{
+			sideItems.length > 0 && (
+				<nav class="pt-side" aria-label={section!.label}>
+					<p class="pt-side__title">{section!.label}</p>
+					<ul>
+						{sideItems.map((item) => (
+							<li>
+								{item.href ? (
+									<a href={item.href} aria-current={currentState(item.href, pathname) === "page" ? "page" : undefined}>
+										{item.label}
+									</a>
+								) : (
+									<span>{item.label}</span>
+								)}
+								{item.children.length > 0 && (
+									<ul>
+										{item.children.map((child) =>
+											child.href ? (
+												<li>
+													<a href={child.href} aria-current={currentState(child.href, pathname) === "page" ? "page" : undefined}>
+														{child.label}
+													</a>
+												</li>
+											) : null,
+										)}
+									</ul>
+								)}
+							</li>
+						))}
+					</ul>
+				</nav>
+			)
+		}
+		<div class="pt-main">
+			{hasText && (
+				<div class="prose pt-text" {...page.edit.content}>
+					<PortableText value={data.content} />
+				</div>
+			)}
+			{sections.length > 0 && <div class="pt-sections"><Sections blocks={sections as never} locale={locale} /></div>}
+		</div>
+	</div>
 </Base>
 
 <style>
-	.page {
-		padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(4rem, 3rem + 4vw, 7rem);
+	.pt-band {
+		background: var(--kalon-black);
+		color: #fff;
+		padding-block: 40px 36px;
 	}
 
-	.page__layout {
+	.pt-crumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: 12px;
+		color: #b8b8b8;
+	}
+
+	.pt-crumbs li + li::before {
+		content: "/";
+		margin-right: 4px;
+		color: #777;
+	}
+
+	.pt-crumbs a {
+		color: #e5e5e5;
+	}
+
+	.pt-title {
+		margin: 6px 0 0;
+		color: #fff;
+		font-size: 36px;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	.pt-layout {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--spacing-8);
+		gap: 48px;
+		padding-block: 56px 16px;
 	}
 
-	.page__title {
-		font-size: var(--font-size-display);
-		line-height: 1.05;
-		max-width: 22ch;
+	.pt-layout--side {
+		grid-template-columns: 220px minmax(0, 1fr);
 	}
 
-	@media (min-width: 960px) {
-		.page__layout {
-			grid-template-columns: minmax(14rem, 1fr) minmax(0, var(--content-width));
-			column-gap: clamp(2rem, 1rem + 4vw, 6rem);
+	.pt-side {
+		position: sticky;
+		top: calc(var(--kalon-header-height) + 24px);
+		align-self: start;
+		border-left: 2px solid var(--kalon-line);
+		font-size: 14px;
+	}
+
+	.pt-side__title {
+		margin: 0;
+		padding: 0 16px 8px;
+		color: var(--kalon-heading);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.pt-side ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pt-side ul ul {
+		padding-left: 14px;
+		font-size: 13px;
+	}
+
+	.pt-side a,
+	.pt-side span {
+		display: block;
+		margin-left: -2px;
+		padding: 7px 16px;
+		border-left: 2px solid transparent;
+		color: var(--kalon-heading);
+		text-decoration: none;
+	}
+
+	.pt-side a:hover {
+		color: var(--kalon-orange);
+	}
+
+	.pt-side a[aria-current="page"] {
+		border-left-color: var(--kalon-orange);
+		color: var(--kalon-orange);
+		font-weight: 600;
+	}
+
+	.pt-text {
+		max-width: var(--kalon-measure);
+	}
+
+	.pt-sections {
+		margin-top: 8px;
+	}
+
+	/* Sections inside the content column: no second container. */
+	.pt-sections :global(.kalon-container) {
+		max-width: none;
+		padding-inline: 0;
+	}
+
+	.pt-sections :global(.s-section) {
+		padding-block: 32px;
+	}
+
+	@media (max-width: 900px) {
+		.pt-layout--side {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+			padding-top: 24px;
 		}
 
-		.page__header {
-			position: sticky;
-			top: calc(var(--nav-height) + var(--spacing-8));
-			align-self: start;
+		.pt-side {
+			position: static;
+			display: flex;
+			overflow-x: auto;
+			border-left: 0;
+			border-bottom: 2px solid var(--kalon-line);
+			white-space: nowrap;
+		}
+
+		.pt-side__title {
+			display: none;
+		}
+
+		.pt-side ul {
+			display: flex;
+		}
+
+		.pt-side ul ul {
+			padding-left: 0;
+			font-size: inherit;
+		}
+
+		.pt-side a,
+		.pt-side span {
+			margin: 0 0 -2px;
+			padding: 10px 12px;
+			border-left: 0;
+			border-bottom: 2px solid transparent;
+		}
+
+		.pt-side span {
+			display: none;
+		}
+
+		.pt-side a[aria-current="page"] {
+			border-bottom-color: var(--kalon-orange);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.pt-title {
+			font-size: 28px;
+		}
+
+		.pt-band {
+			padding-block: 28px 24px;
 		}
 	}
 </style>

@@ -95,3 +95,18 @@ export function containsCurrent(item: NavItem, pathname: string): boolean {
 		item.children.some((child) => containsCurrent(child, pathname))
 	);
 }
+
+/**
+ * The chain of menu items leading to the current page (top-level item
+ * first, the current page's own item last), or [] when the page is not in
+ * the menu. Inner pages use it for breadcrumbs and the section side menu,
+ * so both follow the menu's order and its dropdown labels.
+ */
+export function menuTrail(items: NavItem[], pathname: string): NavItem[] {
+	for (const item of items) {
+		if (currentState(item.href, pathname) === "page") return [item];
+		const below = menuTrail(item.children, pathname);
+		if (below.length) return [item, ...below];
+	}
+	return [];
+}

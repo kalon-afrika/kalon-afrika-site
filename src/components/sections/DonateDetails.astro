@@ -1,0 +1,62 @@
+---
+/**
+ * Bank transfer details and monthly giving levels. The account number,
+ * payment reference and tax notice come from the CMS "Site details" entry
+ * (never typed on the page); the levels are edited on the block itself.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { getSiteDetails } from "../../utils/site-details";
+
+interface Level {
+	amount?: string;
+	description?: string | null;
+}
+
+interface Props {
+	block: { heading?: string | null; intro?: string | null; levels_heading?: string | null; levels?: Level[] | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const details = await getSiteDetails(locale);
+const levels = (block.levels ?? []).filter((level) => level.amount);
+---
+
+<section class="s-section kalon-container s-donate">
+	{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+	{block.intro && <p class="s-donate__intro">{block.intro}</p>}
+	{
+		(details.account_number || details.payment_reference) && (
+			<dl class="s-donate__bank">
+				{details.account_number && (
+					<div>
+						<dt>{t.accountNumber}</dt>
+						<dd class="s-donate__iban">{details.account_number}</dd>
+					</div>
+				)}
+				{details.payment_reference && (
+					<div>
+						<dt>{t.paymentReference}</dt>
+						<dd>{details.payment_reference}</dd>
+					</div>
+				)}
+			</dl>
+		)
+	}
+	{details.tax_notice && <p class="s-donate__tax">{details.tax_notice}</p>}
+	{block.levels_heading && <p class="s-donate__levels-intro">{block.levels_heading}</p>}
+	{
+		levels.length > 0 && (
+			<ul class="s-donate__levels">
+				{levels.map((level) => (
+					<li class="s-card">
+						<h3 class="s-donate__amount">{level.amount}</h3>
+						{level.description && <p>{level.description}</p>}
+					</li>
+				))}
+			</ul>
+		)
+	}
+</section>

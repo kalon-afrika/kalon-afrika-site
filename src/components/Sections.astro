@@ -12,6 +12,9 @@ import StatementBand from "./sections/StatementBand.astro";
 import StoryCard from "./sections/StoryCard.astro";
 import TextSection from "./sections/TextSection.astro";
 import VideoSection from "./sections/VideoSection.astro";
+import TeamGrid from "./sections/TeamGrid.astro";
+import SponsorList from "./sections/SponsorList.astro";
+import DonateDetails from "./sections/DonateDetails.astro";
 import "../styles/sections.css";
 
 interface Block {
@@ -69,6 +72,12 @@ const firstHero = (blocks ?? []).find((block) => block._type === "hero")?._key;
 				return <NextEvent block={block as never} locale={locale} />;
 			case "text_section":
 				return <TextSection block={block as never} locale={locale} />;
+			case "team_grid":
+				return <TeamGrid block={block as never} locale={locale} />;
+			case "sponsor_list":
+				return <SponsorList block={block as never} locale={locale} />;
+			case "donate_details":
+				return <DonateDetails block={block as never} locale={locale} />;
 			default:
 				return null;
 		}
