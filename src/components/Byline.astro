@@ -1,5 +1,7 @@
 ---
 import type { ContentBylineCredit } from "emdash";
+import { getLocale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
 
 interface Props {
 	bylines: ContentBylineCredit[];
@@ -18,6 +20,8 @@ const {
 	size = layout === "list" ? "lg" : "xs",
 	class: className,
 } = Astro.props;
+
+const t = useTranslations(getLocale(Astro));
 
 const WHITESPACE = /\s+/;
 
@@ -98,7 +102,7 @@ const hidden = people.slice(max).map((person) => person.name);
 					<>
 						{index > 0 &&
 							(index === shown.length - 1 && hidden.length === 0
-								? " and "
+								? ` ${t.and} `
 								: ", ")}
 						{name}
 					</>
@@ -112,7 +116,7 @@ const hidden = people.slice(max).map((person) => person.name);
 						>
 							+{hidden.length}
 						</span>
-						<span class="sr-only">and {hidden.join(", ")}</span>
+						<span class="sr-only">{t.and} {hidden.join(", ")}</span>
 					</>
 				)}
 			</span>

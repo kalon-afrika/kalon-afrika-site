@@ -8,6 +8,18 @@ import { Features } from "lightningcss";
 export default defineConfig({
 	output: "server",
 	adapter: cloudflare(),
+	// English is served at the root, Dutch under /nl/. Each locale's `codes`
+	// lists the WordPress (Polylang) locale first, so `Astro.currentLocale`
+	// and <html lang> report en-GB / nl-BE, and EmDash maps content imported
+	// with those codes onto the `en` / `nl` content locales.
+	i18n: {
+		defaultLocale: "en",
+		locales: [
+			{ path: "en", codes: ["en-GB", "en"] },
+			{ path: "nl", codes: ["nl-BE", "nl"] },
+		],
+		routing: { prefixDefaultLocale: false },
+	},
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,

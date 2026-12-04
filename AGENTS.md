@@ -51,6 +51,7 @@ A blog with posts, pages, categories, tags, full-text search, and RSS. Designed 
 | Page        | Path               | What it shows                                                                                                                  |
 | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | Home        | `/`                | Site title and tagline, featured post card (first post with an image), latest posts grid                                       |
+| (Dutch)     | `/nl/…`            | Every route below is mirrored under `/nl/`, as is `/nl/rss.xml`                                                                 |
 | All posts   | `/posts`           | Post rows with thumbnails, excerpts, bylines, and tag chips; cursor pagination                                                 |
 | Post detail | `/posts/[slug]`    | Tags, title, excerpt, featured image, then a three-column reading view: meta rail, body, table of contents and sidebar widgets |
 | Search      | `/search`          | Full-text search over posts; matching title terms are highlighted                                                              |
@@ -58,6 +59,16 @@ A blog with posts, pages, categories, tags, full-text search, and RSS. Designed 
 | Category    | `/category/[slug]` | Card grid of posts in a category                                                                                               |
 | Tag         | `/tag/[slug]`      | Card grid of posts with a tag                                                                                                  |
 | RSS         | `/rss.xml`         | Generated feed                                                                                                                 |
+
+## Languages (i18n)
+
+English is the default locale at the root; Dutch lives under `/nl/`. The `i18n` block in `astro.config.mjs` maps the WordPress (Polylang) codes onto them: `{ path: "en", codes: ["en-GB", "en"] }` and `{ path: "nl", codes: ["nl-BE", "nl"] }`. EmDash reads `Astro.currentLocale`, so content queries, menus and live search follow the URL's locale without passing it.
+
+- Page markup lives in `src/views/`. Each route has a thin file in `src/pages/` and a mirror in `src/pages/nl/` that renders the same view. Add a route by adding the view and **both** page files.
+- `src/views/loaders.ts` holds the logic that needs a page file (redirects, 404 status). When a slug resolves to an entry in another language, the loader redirects to its translation in the requested locale, or else to the entry's own URL. It never shows English text under `/nl/`.
+- `src/i18n/locales.ts`: `getLocale(Astro)`, `localizePath(path, locale)`, `localeTag(locale)`. Build every internal link with `localizePath()`.
+- `src/i18n/ui.ts`: every string baked into a template, per locale. Never hard-code UI text in a view or component. The Dutch `tagline` there overrides the CMS tagline on `/nl/` pages.
+- Post and page URLs use `entryPath()` / `entrySlug()` from `src/utils/entry-url.ts`. With i18n on, `entry.id` of a Dutch entry is `nl/<slug>`, so don't build URLs from `entry.id`.
 
 ## Schema
 

@@ -1,0 +1,10 @@
+---
+import NotFound from "../../../views/NotFound.astro";
+import Page from "../../../views/Page.astro";
+import { loadEntry } from "../../../views/loaders";
+
+const { entry, redirect } = await loadEntry(Astro, "pages");
+if (redirect) return Astro.redirect(redirect);
+---
+
+{entry ? <Page page={entry} /> : <NotFound />}
