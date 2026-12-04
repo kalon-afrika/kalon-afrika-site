@@ -41,6 +41,8 @@ export default defineConfig({
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
 			migrations: { runtime: "check", dev: "auto" },
+			// Decoding photos for blurry placeholders exceeds Worker limits during media import.
+			imagePlaceholders: false,
 		}),
 	],
 	fonts: [
