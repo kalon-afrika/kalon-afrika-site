@@ -129,7 +129,7 @@ const en = {
 
 export type UiStrings = typeof en;
 
-// Draft translations (Belgian-neutral Dutch), to be reviewed.
+// Belgian Dutch. "Artikels" for posts; tagline is a draft.
 const nl = {
 	// Layout
 	skipToContent: "Naar de inhoud",
@@ -140,7 +140,7 @@ const nl = {
 	noResults: "Geen resultaten gevonden",
 	admin: "Beheer",
 	language: "Taal",
-	navigate: "Navigatie",
+	navigate: "Navigeer",
 	connect: "Volg ons",
 	rssFeed: "RSS-feed",
 	rssFeedTitle: (site: string) => `RSS-feed van ${site}`,
@@ -154,23 +154,23 @@ const nl = {
 	// Shared
 	untitled: "Zonder titel",
 	tags: "Tags",
-	allPosts: "Alle berichten",
-	browseAllPosts: "Alle berichten bekijken",
+	allPosts: "Alle artikels",
+	browseAllPosts: "Alle artikels bekijken",
 	firstPage: "Eerste pagina",
 	nextPage: "Volgende pagina",
 	pagination: "Paginering",
-	noMorePosts: "Geen berichten meer",
-	noPostsYet: "Nog geen berichten",
+	noMorePosts: "Geen artikels meer",
+	noPostsYet: "Nog geen artikels",
 	readingTime: (minutes: number) => `${minutes} min leestijd`,
 	and: "en",
 
 	// Home
 	homeEyebrow: "Blog",
-	createFirstPost: "Maak je eerste bericht aan in het beheerpaneel.",
-	createPost: "Bericht aanmaken",
-	latestPosts: "Recente berichten",
+	createFirstPost: "Maak je eerste artikel aan in het beheerpaneel.",
+	createPost: "Artikel aanmaken",
+	latestPosts: "Recente artikels",
 	viewAll: "Alles bekijken",
-	viewAllSuffix: " berichten",
+	viewAllSuffix: " artikels",
 
 	// Post cards and post detail
 	readArticle: "Lees het artikel",
@@ -203,35 +203,35 @@ const nl = {
 	},
 
 	// Archive
-	archiveTitle: "Alle berichten",
-	archiveDescription: "Bekijk alle blogberichten",
+	archiveTitle: "Alle artikels",
+	archiveDescription: "Bekijk alle blogartikels",
 	archiveEyebrow: "Archief",
-	archiveLead: "Alle berichten, de nieuwste eerst.",
+	archiveLead: "Alle artikels, de nieuwste eerst.",
 	archiveEnd: "Je hebt het einde van het archief bereikt.",
-	archiveEmpty: "Gepubliceerde berichten verschijnen hier.",
+	archiveEmpty: "Gepubliceerde artikels verschijnen hier.",
 
 	// Category and tag archives
 	categoryEyebrow: "Categorie",
-	categoryTitle: (term: string) => `Berichten in ${term}`,
-	categoryDescription: (term: string) => `Alle berichten in ${term}`,
-	categoryLead: (term: string) => `Berichten in ${term}, de nieuwste eerst.`,
-	categoryEmpty: (term: string) => `Er staan nog geen berichten in ${term}.`,
+	categoryTitle: (term: string) => `Artikels in ${term}`,
+	categoryDescription: (term: string) => `Alle artikels in ${term}`,
+	categoryLead: (term: string) => `Artikels in ${term}, de nieuwste eerst.`,
+	categoryEmpty: (term: string) => `Er staan nog geen artikels in ${term}.`,
 	tagEyebrow: "Tag",
-	tagTitle: (term: string) => `Berichten met de tag ‘${term}’`,
-	tagDescription: (term: string) => `Alle berichten met de tag ${term}`,
-	tagLead: (term: string) => `Berichten met de tag ${term}, de nieuwste eerst.`,
-	tagEmpty: (term: string) => `Er zijn nog geen berichten met de tag ${term}.`,
+	tagTitle: (term: string) => `Artikels met de tag ‘${term}’`,
+	tagDescription: (term: string) => `Alle artikels met de tag ${term}`,
+	tagLead: (term: string) => `Artikels met de tag ${term}, de nieuwste eerst.`,
+	tagEmpty: (term: string) => `Er zijn nog geen artikels met de tag ${term}.`,
 	nothingHereYet: "Hier staat nog niets",
-	pastLastPost: "Deze pagina ligt voorbij het laatste bericht.",
+	pastLastPost: "Deze pagina ligt voorbij het laatste artikel.",
 	backToFirstPage: "Terug naar de eerste pagina",
 
 	// Search
 	searchTitle: (query: string) => `Zoeken: ${query}`,
-	searchDescription: "Zoek in de blogberichten",
+	searchDescription: "Zoek in de blogartikels",
 	searchHeading: "Waar ben je naar op zoek?",
-	searchFormLabel: "Berichten",
-	searchPosts: "Zoek in berichten",
-	searchHint: "Doorzoekt de titels en volledige tekst van berichten. Weet je niet waar te beginnen?",
+	searchFormLabel: "Artikels",
+	searchPosts: "Zoek in artikels",
+	searchHint: "Doorzoekt de titels en volledige tekst van artikels. Weet je niet waar te beginnen?",
 	searchUnavailable: "Zoeken is momenteel niet beschikbaar",
 	tryAgainLater: "Probeer het later opnieuw.",
 	topResults: (count: number) => `Top ${count} resultaten`,
@@ -239,15 +239,15 @@ const nl = {
 	resultsFor: "voor",
 	noResultsFor: "Geen resultaten voor",
 	noResultsHelp:
-		"Controleer de spelling, probeer minder of andere woorden, of bekijk alle berichten.",
+		"Controleer de spelling, probeer minder of andere woorden, of bekijk alle artikels.",
 
 	// 404
 	notFoundTitle: "Pagina niet gevonden",
 	notFoundCode: "Fout 404",
 	notFoundLead: "De pagina die je zoekt bestaat niet of is verplaatst.",
 	goHome: "Naar de homepage",
-	browsePosts: "Berichten bekijken",
-	orSearchPosts: "Of zoek in berichten",
+	browsePosts: "Artikels bekijken",
+	orSearchPosts: "Of zoek in artikels",
 } satisfies UiStrings;
 
 const ui: Record<Locale, UiStrings> = { en, nl };
