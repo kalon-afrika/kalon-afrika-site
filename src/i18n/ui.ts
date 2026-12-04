@@ -18,7 +18,7 @@ const en = {
 	admin: "Admin",
 	language: "Language",
 	navigate: "Navigate",
-	connect: "Connect",
+	connect: "Connect with us",
 	rssFeed: "RSS feed",
 	rssFeedTitle: (site: string) => `${site} RSS Feed`,
 	poweredBy: "Powered by",
