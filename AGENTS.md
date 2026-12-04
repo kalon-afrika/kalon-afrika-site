@@ -44,7 +44,7 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-A blog with posts, pages, categories, tags, full-text search, and RSS. Designed for personal writing, technical writing, indie newsletters, and anything where the writing is the product. Neutral editorial aesthetic: a framed layout with hairline rails, white cards on an off-white canvas, Inter with JetBrains Mono labels, and real article structure with bylines and reading time.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template; it is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). Until the redesign lands, the Pages, Schema and i18n sections describe the template code as it is today.
 
 ## Pages
 
@@ -79,47 +79,97 @@ English is the default locale at the root; Dutch lives under `/nl/`. The `i18n` 
 
 Site settings have `title` and `tagline`. The title renders in the header, the home page intro, and the footer; the tagline renders under the title in the home page intro and in the footer.
 
-## Visual character
+## Design rules (Kalon Afrika)
 
-The palette is neutral: an off-white canvas (`--color-bg`), white surfaces (`--color-surface`), and near-black ink. `--color-brand` is ink too -- it drives buttons, links, focus rings, and the site monogram. Dark mode inverts the same scale.
+Same brand as the old site, new and cleaner layout ("direction A": familiar structure, tidied). These rules replace the blog template's neutral design. Implement visual changes through tokens and components, not one-off styles.
 
-Every page sits in a frame: two hairline rails run the full height of the page, and each full-width section (`.band`) is ruled off with a hairline that meets the rails at a small crosshair. Cards are white with a 1px ring and a soft shadow, and their images are inset so the corners stay concentric (`--radius-xl` card = `--radius-lg` image + `--card-padding`).
+### Brand
 
-Type is **Inter** on `--font-body` for everything, with weight and size carrying the hierarchy. **JetBrains Mono** on `--font-mono` sets code and the small uppercase labels (`.eyebrow`) used for section names and meta. Page titles use `--font-size-display` with tight tracking; the home intro pairs the site title with the tagline as a muted second line.
+| Use | Value |
+| --- | --- |
+| Accent orange: buttons, links, active menu item, eyebrows, icons | `#E35F21` |
+| Header and dark bands | `#0A0A0A` |
+| Footer / footer bottom bar | `#363A43` / `#2F333B` |
+| Headings | `#4D4D4D` |
+| Body text | `#6B6B6A` |
+| Page background / cards | `#FFFFFF` |
+| Card border, dividers | `#E6E4E0` |
 
-The article layout is the standout feature: a meta rail (authors, date, reading time), a 680px body column, and a rail with the table of contents and sidebar widgets. Below 1100px it collapses to one column, the table of contents is hidden, and the widgets move under the article. Don't flatten it on desktop -- the layout signals "this is something to read".
+- **One accent colour.** Orange is used as is, also for small text (a team decision). To keep it readable: links are **always underlined**, and white text on orange buttons is bold and at least 19px (WCAG "large text"). Don't introduce a darker orange or a second accent colour without asking.
+- **Light only.** No dark mode.
+- **Font:** Montserrat, self-hosted, for everything. Weight and size carry the hierarchy. No second typeface.
+- **Logos** (media library): `White-on-Transparent.png` on the black header and the footer, `Original-on-Transparent.png` on light backgrounds, `cropped-KalonAfrika_SiteIcon.png` / `cropped-Favicon-Logo.png` for icons. Use the high-resolution files, never the 231x55 one.
 
-## Customisation
+### Type
 
-Design tokens live in `src/styles/tokens.css` with their default values. To restyle the site, override tokens in `src/styles/theme.css` -- declarations there are unlayered, so they always beat the `@layer base` defaults. Don't edit `tokens.css` or `Base.astro` for visual changes.
+- Body 15px / 26px line height. Lead paragraphs 18-19px.
+- Page title 36px (28px on phones). Hero title 60px (34px on phones). Section headings 24-30px. All headings semibold (600).
+- Eyebrow labels and the main menu: 12px, bold, uppercase, letter-spaced (0.1-0.12em). Eyebrows are orange.
 
-Colours are defined with `light-dark(<light>, <dark>)`, so each token carries both modes. Overriding with a plain colour changes light and dark at once; use `light-dark()` in the override to keep them distinct. There is no separate dark palette to maintain. To give the site a colour, set `--color-brand`, `--color-brand-hover`, and `--color-on-brand` together: `--color-on-brand` defaults to near-black in dark mode, to sit on the light ink brand.
+### Layout
 
-Webfonts are configured in `astro.config.mjs` under `fonts:`. To swap the body face, change the `name:` for the entry bound to `cssVariable: "--font-body"`. Good alternatives: Geist, IBM Plex Sans, Söhne (if you have a licence), Public Sans. If you want a serif-bodied blog, swap to a humanist serif like Source Serif, Crimson Pro, or Lora -- but then also raise `--font-size-base` to `1.0625rem` for readability. To give headings their own face (or use a system font) without touching the font pipeline, override `--font-heading` or `--font-body` in `theme.css`.
+- **Container** 1170px plus 24px side padding (18px on phones). **Text column** at most 68ch: never let body text run the full container width.
+- **Header:** solid `#0A0A0A`, 80px, on every page (never transparent over a photo, so the logo can't sit on top of hero text). Logo left; uppercase menu; active item gets a 2px orange underline; square orange Donate button; the language link (`NL` / `EN`) goes to the same page in the other language. Dropdowns are white. On phones: hamburger opening a full-width white list with thin orange dividers and expandable sub-menus.
+- **Home** (top to bottom, all editable blocks): full-width hero photo with a dark gradient, title and white outline button bottom-left; black statement band with an orange button; notice card and story card side by side (stacked on phones); documentary video.
+- **Inner pages:** black title band with breadcrumbs and the page title; on desktop a sticky side menu with the pages of the current section next to the text column; on phones that menu becomes a horizontally scrolling tab row above the text.
+- **Cards:** white, 1px `#E6E4E0` border, 10px radius, no heavy shadows. Buttons have 4px radius.
+- **Footer:** `#363A43`, five columns (logo + ondernemingsnummer, Belgium, Uganda, Connect, Donate), stacked on phones; bottom bar `#2F333B` with copyright, privacy policy, other language, cookie settings; back-to-top button. Footer content comes from the CMS, never from code.
+- **Spacing:** sections 56-72px apart on desktop, about 40px on phones. No large empty gaps.
+- No sideways scrolling at 360px width. Check phone width for every change.
 
-`Base.astro` defines the shared building blocks every page uses: `.frame` (content width, aligned with the rails), `.band` and `.section` (full-width sections), `.intro`, `.eyebrow`, `.chip`, `.btn`, and `.post-grid`. Posts render through `src/components/PostCard.astro` (`card`, `feature`, and `row` variants) and bylines through `src/components/Byline.astro`.
+### Content and editing
 
-CSS variables worth knowing (see `tokens.css` for the full list):
+- Editors must be able to change everything without code. Pages are built from **section blocks** (Hero, Statement band, Notice card, Story card, Video, Team grid, Sponsor list, Donate tiers, Contact details + form, Text). Fixed UI strings live in `src/i18n/ui.ts`, per locale.
+- **Events** are their own collection (start date, optional end date, location). Comments are off.
+- **Bank account number:** always read it from the CMS (Donate page / footer settings). Never type it from memory.
+- Donations are currently **not** tax-deductible. Don't write otherwise; the Donate block has an editable tax notice for when this changes.
+- The name is always **Kalon Afrika**, never "Kalon Africa". The footer labels BE1006523468 "Ondernemingsnummer" (Dutch) / "Company number" (English).
 
-- `--color-brand`, `--color-brand-hover`, `--color-on-brand`, `--color-brand-ring`
-- `--color-bg`, `--color-surface`, `--color-fill`, `--color-text`, `--color-text-secondary`, `--color-muted`, `--color-border`, `--color-ring`
-- `--font-body`, `--font-heading`, `--font-mono`
-- `--font-weight-heading` / `--font-weight-display` (both 600) -- heading weights; lower them if you switch to a serif
-- `--font-size-display` -- page titles
-- `--radius-sm` / `--radius` / `--radius-lg` / `--radius-xl` / `--radius-full`, `--card-padding`
-- `--shadow-card`, `--shadow-card-hover`
-- `--content-width` (680px) -- article body column
-- `--wide-width` (1200px) -- the frame, rails included
-- `--frame-margin` / `--frame-padding` -- space outside and inside the rails
-- `--meta-col-width` (180px) / `--gutter-width` (200px) -- the article rails
-- `--avatar-size-{xs,sm,md,lg}` -- byline avatar sizes
+### URLs
 
-## What not to do
+Keep the old WordPress addresses exactly, with nested paths and trailing slashes. English home is `/`, Dutch home is `/nl/`. `/en/` and `/nl/home/` redirect (301) to them; any other changed address gets a 301 too.
 
-- Don't add a second accent colour or coloured section backgrounds. If the site needs a colour, it goes in `--color-brand`.
-- Don't replace Inter with a display sans (Bebas, Anton, etc.). Headings rely on weight and size, not novelty faces.
-- Don't break the frame: new sections should be `.band` elements with their content in a `.frame`, so the rails and rules line up.
-- Don't collapse the article rails on desktop -- they're part of the reading experience.
-- Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more"). Write a real tagline that says what this blog is about.
-- Don't seed the home page with three identical placeholder posts. If you only have one real post, show one real post.
-- Comments are enabled on posts and rendered on the post detail page. Configure moderation before publishing the site, or remove `commentsEnabled` and the comments UI together.
+| English | Dutch |
+| --- | --- |
+| `/en/about-us/` | `/nl/over-ons/` |
+| `/en/about-us/our-story/` | `/nl/over-ons/ons-verhaal/` |
+| `/en/about-us/our-team/` | `/nl/over-ons/ons-team/` |
+| `/en/about-us/mission-and-vision/` | `/nl/over-ons/missie-en-visie/` |
+| `/en/about-us/contact-us/` | `/nl/over-ons/contacteer-ons/` |
+| `/en/our-programs/` | `/nl/onze-programmas/` |
+| `/en/our-programs/scholarships/` | `/nl/onze-programmas/studiebeurzen/` |
+| `/en/our-programs/skills-development/` | `/nl/onze-programmas/vaardigheidsontwikkeling/` |
+| `.../skills-development/sports-academy/` | `.../vaardigheidsontwikkeling/sportacademie/` |
+| `.../skills-development/it-academy/` | `.../vaardigheidsontwikkeling/informatica/` |
+| `/en/get-involved/` | `/nl/doe-mee/` |
+| `/en/sponsors/` | `/nl/sponsors/` |
+| `/en/news/`, `/en/news/blog/`, `/en/news/events/` | `/nl/nieuws/`, `/nl/nieuws/blog/`, `/nl/nieuws/evenementen/` |
+| `/en/news/events/<slug>/` | `/nl/nieuws/evenementen/<slug>/` |
+| `/en/donate/` | `/nl/doneer/` |
+| `/en/privacy-policy/` | `/nl/privacyverklaring/` |
+
+### Privacy and third parties
+
+- YouTube (use `youtube-nocookie.com`) and Google Maps load only after a click, with a line saying what will load.
+- **Cloudflare Web Analytics** runs for everyone (no cookies). **Google Analytics** loads only after the visitor accepts the cookie banner; the "Cookie settings" footer link reopens the choice. No other trackers. The privacy policy must match what the site actually loads.
+
+### Contact form and e-mail
+
+- Fields Name, Email, Subject, Message, all required. Spam protection with Cloudflare Turnstile.
+- Every submission is stored in the CMS **and** e-mailed through Google Workspace SMTP. The e-mail is *from* the Workspace account; the visitor's address goes in **Reply-To**, never in From (that would fail DMARC).
+- SMTP and Turnstile secrets are Worker secrets (`wrangler secret put`), never committed and never in `wrangler.jsonc`.
+- **Never enable Cloudflare Email Routing on kalonafrika.org**: it replaces the MX records, and the foundation's mail runs on Google Workspace. Don't add Cloudflare to the SPF record.
+
+### Working on content
+
+- Ask before changing or deleting CMS content. Show a preview of the change first. Media deletion is permanent: list the files and get confirmation.
+- The repository is public: commit no backups, exports, screenshots or private data.
+
+### What not to do
+
+- Don't add a second accent colour, a darker orange, coloured section backgrounds or dark mode.
+- Don't replace Montserrat or add a display face.
+- Don't make the header transparent over photos, or put text where the logo can cover it.
+- Don't let body text run wider than 68ch.
+- Don't load YouTube, Google Maps or Google Analytics before the visitor's click or consent.
+- Don't hard-code content editors should own (footer details, notices, team members, sponsors, amounts).
