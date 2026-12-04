@@ -17,6 +17,9 @@ importers:
       '@emdash-cms/cloudflare':
         specifier: ^1.7.0
         version: 1.7.0(9da0c3cdcf4e4ed0de5623f88b389083)
+      '@fontsource-variable/montserrat':
+        specifier: ^5.3.0
+        version: 5.3.0
       astro:
         specifier: ^7.3.2
         version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -832,6 +835,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/montserrat@5.3.0':
+    resolution: {integrity: sha512-7PaZoxaxrWLAyrhO46v65An9LhUhfkTExWLhfbywYZCnZEgg/W1rEHnlNmZKjNZ3nJTVYyicqxlJt10z/26yTA==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -4852,6 +4858,8 @@ snapshots:
       tabbable: 6.5.2
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/montserrat@5.3.0': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:

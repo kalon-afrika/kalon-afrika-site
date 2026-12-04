@@ -1,14 +1,16 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 import { Features } from "lightningcss";
 
 export default defineConfig({
 	output: "server",
 	adapter: cloudflare(),
-	// English is served at the root, Dutch under /nl/. Each locale's `codes`
+	// English pages live under /en/ and Dutch under /nl/, as on the old
+	// WordPress site; `/` still serves the English home page
+	// (redirectToDefaultLocale: false). Each locale's `codes`
 	// lists the WordPress (Polylang) locale first, so `Astro.currentLocale`
 	// and <html lang> report en-GB / nl-BE, and EmDash maps content imported
 	// with those codes onto the `en` / `nl` content locales.
@@ -18,7 +20,7 @@ export default defineConfig({
 			{ path: "en", codes: ["en-GB", "en"] },
 			{ path: "nl", codes: ["nl-BE", "nl"] },
 		],
-		routing: { prefixDefaultLocale: false },
+		routing: "manual",
 	},
 	image: {
 		layout: "constrained",
@@ -44,22 +46,6 @@ export default defineConfig({
 			// Decoding photos for blurry placeholders exceeds Worker limits during media import.
 			imagePlaceholders: false,
 		}),
-	],
-	fonts: [
-		{
-			provider: fontProviders.google(),
-			name: "Inter",
-			cssVariable: "--font-body",
-			weights: [400, 500, 600, 700],
-			fallbacks: ["sans-serif"],
-		},
-		{
-			provider: fontProviders.google(),
-			name: "JetBrains Mono",
-			cssVariable: "--font-mono",
-			weights: [400, 500],
-			fallbacks: ["monospace"],
-		},
 	],
 	devToolbar: { enabled: false },
 });

@@ -3,7 +3,7 @@
 
 /// <reference types="emdash/locals" />
 
-import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
+import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
 
 export interface Page {
   id: string;
@@ -35,9 +35,48 @@ export interface Post {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface SiteDetail {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  company_number?: string;
+  belgium_address?: string;
+  belgium_phone?: string;
+  belgium_email?: string;
+  uganda_address?: string;
+  uganda_phone?: string;
+  uganda_email?: string;
+  whatsapp_url?: string;
+  facebook_url?: string;
+  youtube_url?: string;
+  account_number?: string;
+  payment_reference?: string;
+  tax_notice?: string;
+  logo_dark_bg?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  logo_light_bg?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  giving_levels?: { "amount": string; "description": string }[];
+  cf_analytics_token?: string;
+  ga_measurement_id?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface PageReferences {
+  parent: ReferencePage<Page>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     pages: Page;
     posts: Post;
+    site_details: SiteDetail;
+  }
+  interface EmDashCollectionReferences {
+    pages: PageReferences;
   }
 }

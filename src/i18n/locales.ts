@@ -1,10 +1,15 @@
 /**
  * Site locales. Keep in step with `i18n` in astro.config.mjs: the keys are
  * the locale `path`s, and `tag` is the first of each locale's `codes`.
+ *
+ * Both locales are prefixed, as on the old WordPress site (/en/about-us/,
+ * /nl/over-ons/), except the English home page, which stays at `/`.
+ * astro.config.mjs uses `routing: "manual"` for this: Astro's prefixing
+ * strategies would 404 the EmDash admin.
  */
 export const LOCALES = {
-	en: { tag: "en-GB", prefix: "", label: "English", short: "EN" },
-	nl: { tag: "nl-BE", prefix: "/nl", label: "Nederlands", short: "NL" },
+	en: { tag: "en-GB", prefix: "/en", home: "/", label: "English", short: "EN" },
+	nl: { tag: "nl-BE", prefix: "/nl", home: "/nl/", label: "Nederlands", short: "NL" },
 } as const;
 
 export type Locale = keyof typeof LOCALES;
@@ -40,7 +45,7 @@ export function localeTag(locale: Locale): string {
 	return LOCALES[locale].tag;
 }
 
-/** Remove a non-default locale prefix: "/nl/posts" -> "/posts". */
+/** Remove a locale prefix: "/nl/posts" -> "/posts", "/en/posts" -> "/posts". */
 export function stripLocale(path: string): string {
 	return path.replace(LOCALE_PREFIX, "") || "/";
 }
@@ -48,12 +53,17 @@ export function stripLocale(path: string): string {
 /**
  * Prefix a root-relative path for a locale: ("/posts", "nl") -> "/nl/posts".
  * Paths that already carry a prefix are re-prefixed, so this also switches
- * a path from one locale to another. Absolute URLs pass through unchanged.
+ * a path from one locale to another. The home page maps to the locale's
+ * home ("/" or "/nl/"). Absolute URLs pass through unchanged.
  */
 export function localizePath(path: string, locale: Locale): string {
 	if (!path.startsWith("/") || path.startsWith("//")) return path;
 	const bare = stripLocale(path);
-	const prefix = LOCALES[locale].prefix;
-	if (!prefix) return bare;
-	return bare === "/" ? prefix : `${prefix}${bare}`;
+	if (bare === "/") return LOCALES[locale].home;
+	return `${LOCALES[locale].prefix}${bare}`;
+}
+
+/** The home page of a locale: "/" for English, "/nl/" for Dutch. */
+export function homePath(locale: Locale): string {
+	return LOCALES[locale].home;
 }

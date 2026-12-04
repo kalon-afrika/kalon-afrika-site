@@ -1,34 +1,59 @@
 /*
-  theme.css -- your theme overrides. This is the file to edit to
-  retheme the site.
-
-  Every design token lives in src/styles/tokens.css (colors, type
-  scale, spacing, layout, shadows) with its default value. Override any
-  of them here: declarations in this file are unlayered, so they always
-  beat the @layer base defaults in tokens.css.
-
-  Colors are defined with light-dark(). Overriding with a plain color
-  changes light and dark mode at once; use light-dark(<light>, <dark>)
-  to set different values per mode.
-
-  Set the three brand tokens together, as in the example below:
-  --color-on-brand defaults to near-black in dark mode.
-
-  Webfonts are loaded in astro.config.mjs (--font-body, --font-mono).
-  Swap the loaded font there; use overrides here for system fonts or a
-  separate heading face.
-
-  Example:
-
-  :root {
-    --color-brand: light-dark(#0f766e, #2dd4bf);
-    --color-brand-hover: light-dark(#115e59, #5eead4);
-    --color-on-brand: light-dark(#ffffff, #0a0a0a);
-    --font-heading: "Iowan Old Style", Georgia, serif;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-  }
+  theme.css -- Kalon Afrika brand tokens. Declarations here are unlayered,
+  so they beat the @layer base defaults in tokens.css. The site is light
+  only (see "Design rules" in AGENTS.md), so colours are plain values.
 */
 
 :root {
+	color-scheme: light;
+
+	/* Brand */
+	--kalon-orange: #e35f21;
+	--kalon-orange-hover: #c9521b;
+	--kalon-black: #0a0a0a;
+	--kalon-footer: #363a43;
+	--kalon-footer-bar: #2f333b;
+	--kalon-heading: #4d4d4d;
+	--kalon-body: #6b6b6a;
+	--kalon-line: #e6e4e0;
+	--kalon-container: 1170px;
+	--kalon-gutter: 24px;
+	--kalon-header-height: 80px;
+	--kalon-measure: 68ch;
+
+	/* Template tokens mapped onto the brand */
+	--color-brand: var(--kalon-orange);
+	--color-brand-hover: var(--kalon-orange-hover);
+	--color-on-brand: #ffffff;
+	--color-brand-ring: rgb(227 95 33 / 0.35);
+	--color-bg: #ffffff;
+	--color-bg-subtle: #f6f5f3;
+	--color-surface: #ffffff;
+	--color-text: var(--kalon-body);
+	--color-text-secondary: var(--kalon-body);
+	--color-muted: #85857f;
+	--color-border: var(--kalon-line);
+	--color-border-subtle: var(--kalon-line);
+	--color-ring: var(--kalon-orange);
+
+	/* Type: Montserrat everywhere, 15px / 26px body */
+	--font-body: "Montserrat Variable", sans-serif;
+	--font-heading: var(--font-body);
+	--font-mono: var(--font-body);
+	--font-size-base: 0.9375rem;
+	--font-weight-heading: 600;
+	--font-weight-display: 600;
+
+	--radius: 4px;
+	--radius-lg: 10px;
+	--radius-xl: 10px;
+	--shadow-card: none;
+	--shadow-card-hover: 0 4px 16px rgb(10 10 10 / 0.08);
+	--nav-height: var(--kalon-header-height);
+}
+
+@media (max-width: 600px) {
+	:root {
+		--kalon-gutter: 18px;
+	}
 }
