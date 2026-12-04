@@ -1,0 +1,60 @@
+---
+import { Image } from "emdash/ui";
+
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import type { MediaValue } from "../../utils/site-details";
+
+interface Member {
+	name?: string;
+	role?: string | null;
+	residence?: string | null;
+	photo?: MediaValue | null;
+	quote?: string | null;
+}
+
+interface Props {
+	block: { heading?: string | null; members?: Member[] | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const members = (block.members ?? []).filter((member) => member.name);
+---
+
+{
+	members.length > 0 && (
+		<section class="s-section kalon-container">
+			{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+			<ul class="s-team">
+				{members.map((member) => (
+					<li class="s-team__person">
+						<div class="s-team__photo">
+							{member.photo?.src || member.photo?.id ? (
+								<Image image={member.photo} alt={member.name} width={320} height={320} />
+							) : (
+								<span aria-hidden="true">{member.name!.slice(0, 1)}</span>
+							)}
+						</div>
+						<h3 class="s-team__name">{member.name}</h3>
+						{member.role && <p class="s-team__role">{member.role}</p>}
+						{member.residence && (
+							<p class="s-team__place">
+								<span class="sr-only">{t.residence}: </span>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
+								{member.residence}
+							</p>
+						)}
+						{member.quote && (
+							<details class="s-team__more">
+								<summary>{t.readQuote(member.name!.split(/\s+/)[0])}</summary>
+								<blockquote class="s-team__quote">{member.quote}</blockquote>
+							</details>
+						)}
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

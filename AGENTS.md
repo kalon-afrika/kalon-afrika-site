@@ -44,14 +44,14 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing and the home page are done; inner page types, news and events still use template views until their pull requests land.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate) are done; the contact form (PR 4b), news and events (PR 5) still use template views until their pull requests land.
 
 ## Pages
 
 | Page | Path | Route file |
 | --- | --- | --- |
 | Home | `/` (English), `/nl/` (Dutch): the CMS page with slug `home`, rendered from its Sections (`src/views/Home.astro`) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
-| CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/` | `src/pages/{en,nl}/[...path].astro` |
+| CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/`: title band with breadcrumbs, the section's side menu, rich text, then Sections (`src/views/Page.astro`) | `src/pages/{en,nl}/[...path].astro` |
 | Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
 | Template blog routes (until PR 5) | `/en/posts`, `/en/search`, `/en/category/…`, `/en/tag/…`, `/en/rss.xml` and the `/nl/` mirrors | `src/pages/{en,nl}/…` |
 
@@ -60,6 +60,7 @@ The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting childre
 English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only the English home page is unprefixed (`/`). The `i18n` block in `astro.config.mjs` maps the WordPress (Polylang) codes onto them: `{ path: "en", codes: ["en-GB", "en"] }` and `{ path: "nl", codes: ["nl-BE", "nl"] }`, with `routing: "manual"`. Don't switch to `prefixDefaultLocale`: Astro then 404s the EmDash admin. EmDash reads `Astro.currentLocale`, so content queries and menus follow the URL's locale without passing it.
 
 - **Nested page URLs** come from the pages' **Parent page** reference field: `src/utils/page-paths.ts` builds a cached per-locale index (slug → nested path) and the catch-all route redirects every other spelling of an address (no trailing slash, flat URL, other language's slug) to the canonical one with a 301. The page with slug `home` is the locale's home page.
+- **Breadcrumbs and side menu** on inner pages follow the header menu (`menuTrail()` in `src/utils/header-menu.ts`), so dropdown labels such as "About Us" stay unlinked; pages outside the menu fall back to their parent chain.
 - **Header menu:** `src/utils/header-menu.ts` reads the CMS menus `english-menu-header` / `nederlands-menu-header` and cleans up what the WordPress import left: `/pages/<slug>` items get nested URLs, links to `kalonafrika.org` become site-relative, `#` items are dropdown labels, `#pll_switcher` marks the language link, and the item with CSS class `menu-button` is the orange Donate button.
 
 - Page markup lives in `src/views/`. Each route has a thin file in `src/pages/` and a mirror in `src/pages/nl/` that renders the same view. Add a route by adding the view and **both** page files.
@@ -72,7 +73,7 @@ English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only
 
 - `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
 - `pages` collection: `title`, `content` (Portable Text), `sections` (blocks), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
-- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`. Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
+- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`, `team_grid`, `sponsor_list`, `donate_details` (shows account number, reference and tax notice from Site details; giving levels are edited on the block). Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
 - `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
 - Single `primary` menu (Home, About, Posts by default).

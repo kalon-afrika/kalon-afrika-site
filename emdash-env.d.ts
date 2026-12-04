@@ -91,7 +91,39 @@ export interface PageSectionsTextSectionV1Block {
 
 export type PageSectionsTextSectionBlock = PageSectionsTextSectionV1Block;
 
-export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock;
+export interface PageSectionsTeamGridV1Block {
+  _type: "team_grid";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "members"?: { "name": string; "role"?: string | null; "residence"?: string | null; "photo"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null; "quote"?: string | null }[] | null;
+}
+
+export type PageSectionsTeamGridBlock = PageSectionsTeamGridV1Block;
+
+export interface PageSectionsSponsorListV1Block {
+  _type: "sponsor_list";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "sponsors"?: { "name": string; "logo"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null; "description"?: string | null; "website"?: string | null }[] | null;
+}
+
+export type PageSectionsSponsorListBlock = PageSectionsSponsorListV1Block;
+
+export interface PageSectionsDonateDetailsV1Block {
+  _type: "donate_details";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "intro"?: string | null;
+  "levels_heading"?: string | null;
+  "levels"?: { "amount": string; "description"?: string | null }[] | null;
+}
+
+export type PageSectionsDonateDetailsBlock = PageSectionsDonateDetailsV1Block;
+
+export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock | PageSectionsTeamGridBlock | PageSectionsSponsorListBlock | PageSectionsDonateDetailsBlock;
 
 export interface Page {
   id: string;
