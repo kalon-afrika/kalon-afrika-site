@@ -44,7 +44,7 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate), the contact page with its form, and news, events and blog are done. PR 6 (redirects, WooCommerce removal, leftovers) remains.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate), the contact page with its form, news, events and blog, and the WordPress cleanup (PR 6) are done.
 
 ## Pages
 
@@ -55,7 +55,8 @@ The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting childre
 | Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
 | Event | `/en/news/events/<slug>/`, `/nl/nieuws/evenementen/<slug>/` (`src/views/EventDetail.astro`) | the same catch-all (`loadListingItem()` in `src/views/loaders.ts`) |
 | Blog post | `/en/news/blog/<slug>/`, `/nl/nieuws/blog/<slug>/` (`src/views/BlogPost.astro`) | the same catch-all |
-| Removed blog-template addresses | `/posts/…`, `/search`, `/category/…`, `/tag/…`, `/rss.xml` (and `/nl/` mirrors) | 301 to the event/post, Blog or News page (`src/pages/{en,nl}/…`) |
+| Removed blog-template addresses | `/posts/…`, `/search`, `/tag/…`, `/rss.xml` (and `/nl/` mirrors) | 301 to the event/post, Blog or News page (`src/pages/{en,nl}/…`) |
+| Old WordPress shop, category and feed addresses | `/nl/winkelwagen/`, `/shop/`, `/product/…`, `/category/en/news/events/`, `/feed/`, … | 301 in `src/middleware.ts` (rules in `src/utils/legacy-redirects.ts`): shop → Donate, categories → News/Events/Blog, feeds → News |
 
 ## Languages (i18n)
 

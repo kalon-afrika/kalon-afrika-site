@@ -32,7 +32,7 @@ const buttons = items.filter((item) => item.isButton);
 		<a href={homePath(locale)} class="kh__logo" aria-label={t.homeLink}>
 			{
 				logo?.src || logo?.id ? (
-					<Image image={logo} alt={siteTitle} width={220} height={45} priority />
+					<Image image={logo as never} alt={siteTitle} width={220} height={45} priority />
 				) : (
 					<span class="kh__wordmark">{siteTitle}</span>
 				)

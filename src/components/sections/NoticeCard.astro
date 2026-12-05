@@ -32,7 +32,7 @@ const hasFullText = Array.isArray(block.full_text) && block.full_text.length > 0
 					<span class="s-notice__close">{t.hideFullNotice}</span>
 				</summary>
 				<div class="prose s-notice__body">
-					<PortableText value={block.full_text} />
+					<PortableText value={block.full_text as never} />
 				</div>
 			</details>
 		)
