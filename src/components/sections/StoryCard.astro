@@ -18,6 +18,6 @@ const { block, locale } = Astro.props;
 	{block.video_url && <YouTube url={block.video_url} title={block.title} image={block.image} locale={locale} />}
 	<h3 class="s-card__title">{block.title}</h3>
 	{Array.isArray(block.body) && block.body.length > 0 && (
-		<div class="prose s-story__body"><PortableText value={block.body} /></div>
+		<div class="prose s-story__body"><PortableText value={block.body as never} /></div>
 	)}
 </article>

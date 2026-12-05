@@ -53,7 +53,7 @@ const levels = details.giving_levels ?? [];
 			<a href={homePath(locale)} class="kf__logo" aria-label={t.homeLink}>
 				{
 					logo?.src || logo?.id ? (
-						<Image image={logo} alt={siteTitle} width={200} height={41} />
+						<Image image={logo as never} alt={siteTitle} width={200} height={41} />
 					) : (
 						<span class="kf__wordmark">{siteTitle}</span>
 					)

@@ -116,7 +116,7 @@ const sections = data.sections ?? [];
 		<div class="pt-main">
 			{hasText && (
 				<div class="prose pt-text" {...page.edit.content}>
-					<PortableText value={data.content} />
+					<PortableText value={data.content as never} />
 				</div>
 			)}
 			{sections.length > 0 && <div class="pt-sections"><Sections blocks={sections as never} locale={locale} /></div>}

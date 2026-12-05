@@ -36,7 +36,7 @@ const sponsors = await Promise.all(
 					<li class="s-card s-sponsor">
 						<div class="s-sponsor__logo">
 							{sponsor.logo?.src || sponsor.logo?.id ? (
-								<Image image={sponsor.logo} alt={sponsor.name} width={360} height={120} />
+								<Image image={sponsor.logo as never} alt={sponsor.name} width={360} height={120} />
 							) : null}
 						</div>
 						<h3 class="s-card__title">{sponsor.name}</h3>

@@ -49,7 +49,7 @@ const id = videoId(url);
 		<div class:list={["yt", `yt--${shape}`]} data-yt={id} data-yt-title={label}>
 			<button type="button" class="yt__cover" aria-label={t.playVideo(label)}>
 				{image?.src || image?.id ? (
-					<Image image={image} alt="" width={1200} height={675} class="yt__img" />
+					<Image image={image as never} alt="" width={1200} height={675} class="yt__img" />
 				) : null}
 				<span class="yt__play" aria-hidden="true" />
 				<span class="yt__note">{t.videoNotice}</span>

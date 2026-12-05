@@ -1,7 +1,10 @@
 import { defineMiddleware } from "astro:middleware";
 
+import { legacyRedirect } from "./utils/legacy-redirects";
+
 /**
- * Keep the *.workers.dev hostnames (the default Worker URL and per-version
+ * Redirect old WordPress addresses that have no page any more, and keep
+ * the *.workers.dev hostnames (the default Worker URL and per-version
  * preview URLs) out of search results, so only the custom domain is indexed.
  *
  * Covers everything Astro and EmDash render (pages, RSS, search, media
@@ -14,7 +17,9 @@ function isWorkersDevHost(hostname: string): boolean {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-	const response = await next();
+	// Old WordPress shop, category and feed addresses (see legacy-redirects.ts).
+	const legacy = legacyRedirect(context.url.pathname);
+	const response = legacy ? context.redirect(legacy, 301) : await next();
 	if (!isWorkersDevHost(context.url.hostname)) return response;
 
 	try {

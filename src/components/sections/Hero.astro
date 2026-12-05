@@ -26,7 +26,7 @@ const Heading = isFirst ? "h1" : "h2";
 <section class="s-hero">
 	{
 		(block.image?.src || block.image?.id) && (
-			<Image image={block.image} width={1920} height={1080} priority={isFirst} class="s-hero__img" />
+			<Image image={block.image as never} width={1920} height={1080} priority={isFirst} class="s-hero__img" />
 		)
 	}
 	<div class="s-hero__content kalon-container">

@@ -1,11 +1,6 @@
 ---
+import { getSiteSettingsWithCacheHint, getTranslations } from "emdash";
 import {
-	getMenuWithCacheHint,
-	getSiteSettingsWithCacheHint,
-	getTranslations,
-} from "emdash";
-import {
-	WidgetArea,
 	EmDashHead,
 	EmDashBodyStart,
 	EmDashBodyEnd,
@@ -14,7 +9,6 @@ import { createPublicPageContext } from "emdash/page";
 import {
 	getLocale,
 	LOCALE_KEYS,
-	LOCALES,
 	localeTag,
 	localizePath,
 	toLocale,
@@ -72,30 +66,19 @@ const {
 } = Astro.props;
 const locale = getLocale(Astro);
 const t = useTranslations(locale);
-const [settingsResult, menuResult] = await Promise.all([
-	getSiteSettingsWithCacheHint(),
-	getMenuWithCacheHint("primary"),
-]);
-if (Astro.cache?.enabled) {
-	Astro.cache.set(settingsResult.cacheHint);
-	Astro.cache.set(menuResult.cacheHint);
-}
+const settingsResult = await getSiteSettingsWithCacheHint();
+if (Astro.cache?.enabled) Astro.cache.set(settingsResult.cacheHint);
 
 const identity = resolveBlogSiteIdentity(settingsResult.data);
-const { siteTitle, siteLogo } = identity;
-const siteTagline = t.tagline ?? identity.siteTagline;
+const { siteTitle } = identity;
 const titleIncludesSiteName =
 	title === siteTitle ||
 	title.endsWith(` | ${siteTitle}`) ||
 	title.endsWith(` — ${siteTitle}`);
 const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 
-const menu = menuResult.data;
-const menuItems = menu?.items ?? [];
-
-// Build public page context for plugin contributions
-// SEO data is passed here and rendered securely by EmDashHead
-// When the route knows this page's URL in each language (nested pages,
+// Public page context for plugin contributions; EmDashHead renders the SEO
+// data passed here. When the route knows this page's URL in each language (nested pages,
 // events, blog posts), Base writes the hreflang links itself: EmDash would
 // build them from the collections' flat URL patterns (/pages/<slug>), which
 // only redirect or don't exist here.
@@ -114,28 +97,6 @@ const pageCtx = createPublicPageContext({
 	articleMeta: { publishedTime, modifiedTime, author },
 	siteName: siteTitle,
 });
-
-// Check if user is logged in (for showing admin link)
-const isLoggedIn = !!Astro.locals.user;
-
-const TRAILING_SLASH = /\/$/;
-const currentPath = Astro.url.pathname.replace(TRAILING_SLASH, "") || "/";
-
-/** "page" for the current page, "true" for its parent section (e.g. Posts on a post). */
-function navCurrent(url: string): "page" | "true" | undefined {
-	let target: URL;
-	try {
-		target = new URL(url, Astro.url);
-	} catch {
-		return undefined;
-	}
-	if (target.origin !== Astro.url.origin || target.hash) return undefined;
-	if (target.search && target.search !== Astro.url.search) return undefined;
-	const path = target.pathname.replace(TRAILING_SLASH, "") || "/";
-	if (path === currentPath) return "page";
-	if (path !== "/" && currentPath.startsWith(`${path}/`)) return "true";
-	return undefined;
-}
 
 const lang = localeTag(locale);
 
@@ -165,11 +126,6 @@ function switcherHref(target: Locale): string {
 	const path = localizePath(Astro.url.pathname, target);
 	return query ? `${path}?q=${encodeURIComponent(query)}` : path;
 }
-const languages = LOCALE_KEYS.map((key) => ({
-	key,
-	...LOCALES[key],
-	href: switcherHref(key),
-}));
 
 // Kalon Afrika frame: header menu, footer details, privacy page.
 const PRIVACY_SLUGS: Record<Locale, string> = { en: "privacy-policy", nl: "privacyverklaring" };
@@ -192,8 +148,6 @@ const hreflangLinks =
 				return href ? [{ hreflang: key, href: new URL(href, Astro.url).href }] : [];
 			});
 const xDefault = hreflangLinks.length > 1 ? alternates.en : undefined;
-const monogram = [...siteTitle.trim()][0]?.toUpperCase() ?? "";
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>

@@ -1,7 +1,0 @@
----
-// Blog-template address (removed): redirect to the News page.
-import { getLocale } from "../../../i18n/locales";
-import { newsPath } from "../../../utils/listings";
-
-return Astro.redirect(await newsPath(getLocale(Astro)), 301);
----

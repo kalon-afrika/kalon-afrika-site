@@ -16,7 +16,7 @@ const href = await resolveHref(block.button_url, locale);
 <section class="s-section kalon-container">
 	<div class="s-text">
 		{block.heading && <h2 class="s-heading">{block.heading}</h2>}
-		{Array.isArray(block.body) && block.body.length > 0 && <div class="prose"><PortableText value={block.body} /></div>}
+		{Array.isArray(block.body) && block.body.length > 0 && <div class="prose"><PortableText value={block.body as never} /></div>}
 		{href && block.button_label && <a href={href} class="k-btn">{block.button_label}</a>}
 	</div>
 </section>
