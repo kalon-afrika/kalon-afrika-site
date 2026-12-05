@@ -1,7 +1,7 @@
 ---
 /**
  * One blog post, under the Blog page (/en/news/blog/<slug>/): title band
- * with breadcrumbs, publication date, photo and the full text.
+ * publication date, photo and the full text.
  */
 import { getSeoMeta, getSiteSettings, type ContentEntry } from "emdash";
 import { Image, PortableText } from "emdash/ui";
@@ -10,7 +10,6 @@ import Base from "../layouts/Base.astro";
 import TitleBand from "../components/TitleBand.astro";
 import { getLocale, localeTag } from "../i18n/locales";
 import { useTranslations } from "../i18n/ui";
-import { crumbsTo } from "../utils/crumbs";
 import { TIME_ZONE } from "../utils/events";
 import { listingPath } from "../utils/listings";
 import type { MediaValue } from "../utils/site-details";
@@ -39,7 +38,7 @@ const data = entry.data as {
 	updatedAt?: string | Date | null;
 };
 const listPath = await listingPath("blog", locale);
-const [settings, crumbs] = await Promise.all([getSiteSettings(), crumbsTo(listPath, locale)]);
+const settings = await getSiteSettings();
 const { siteTitle } = resolveBlogSiteIdentity(settings);
 const seo = getSeoMeta(entry as never, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname });
 const title = data.title ?? "";
@@ -62,7 +61,7 @@ const hasText = Array.isArray(data.content) && data.content.length > 0;
 	content={{ collection: "posts", id: data.id, slug: data.slug }}
 	alternates={alternates}
 >
-	<TitleBand crumbs={crumbs} title={title} titleEdit={entry.edit.title} locale={locale} />
+	<TitleBand title={title} titleEdit={entry.edit.title} />
 
 	<article class="kalon-container nw-detail nw-detail--post">
 		{dateText && <p class="nw-date"><time datetime={published!.toISOString()}>{dateText}</time></p>}

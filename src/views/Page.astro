@@ -1,6 +1,6 @@
 ---
 /**
- * Inner page (direction A): black title band with breadcrumbs and the page
+ * Inner page (direction A): black title band with the page
  * title, then a two-column layout: the section's side menu (the other
  * pages under the same header-menu item; a scrolling tab row on phones)
  * and the page body: its rich text, then its "Sections" blocks.
@@ -19,7 +19,6 @@ import TitleBand from "../components/TitleBand.astro";
 import { getLocale } from "../i18n/locales";
 import { entrySlug } from "../utils/entry-url";
 import { currentState, getHeaderMenu, menuTrail, type NavItem } from "../utils/header-menu";
-import { getPageIndex } from "../utils/page-paths";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import type { Alternates } from "./loaders";
 import "../styles/prose.css";
@@ -33,33 +32,12 @@ interface Props {
 const { page, alternates } = Astro.props;
 const locale = getLocale(Astro);
 const pathname = Astro.url.pathname;
-const [settings, headerMenu, index] = await Promise.all([
-	getSiteSettings(),
-	getHeaderMenu(locale),
-	getPageIndex(locale),
-]);
+const [settings, headerMenu] = await Promise.all([getSiteSettings(), getHeaderMenu(locale)]);
 const { siteTitle } = resolveBlogSiteIdentity(settings);
 const seo = getSeoMeta(page, { siteTitle, siteUrl: Astro.url.origin, path: pathname });
 
-// Breadcrumbs and side menu from the header menu; pages outside the menu
-// fall back to their parent chain.
+// Side menu: the other pages under the same header-menu item.
 const trail = menuTrail(headerMenu.items, pathname);
-type Crumb = { label: string; href: string | null };
-let crumbs: Crumb[];
-if (trail.length) {
-	crumbs = trail.slice(0, -1).map((item) => ({ label: item.label, href: item.href }));
-} else {
-	crumbs = [];
-	let parentId = index.byId.get(page.data.id)?.parentId ?? null;
-	const seen = new Set<string>();
-	while (parentId && !seen.has(parentId)) {
-		seen.add(parentId);
-		const parent = index.byId.get(parentId);
-		if (!parent) break;
-		crumbs.unshift({ label: parent.title, href: index.pathOf(parent.id) });
-		parentId = parent.parentId;
-	}
-}
 const section: NavItem | undefined = trail.length > 1 ? trail[0] : undefined;
 const sideItems = section?.children ?? [];
 
@@ -77,7 +55,7 @@ const sections = data.sections ?? [];
 	content={{ collection: "pages", id: page.data.id, slug: entrySlug(page) }}
 	alternates={alternates}
 >
-	<TitleBand crumbs={crumbs} title={page.data.title} titleEdit={page.edit.title} locale={locale} />
+	<TitleBand title={page.data.title} titleEdit={page.edit.title} />
 
 	<div class:list={["kalon-container", "pt-layout", { "pt-layout--side": sideItems.length > 0 }]}>
 		{

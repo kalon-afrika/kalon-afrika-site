@@ -1,7 +1,7 @@
 ---
 /**
  * One event, under the Events page (/en/news/events/<slug>/): title band
- * with breadcrumbs, then the photo with a facts box (when, where, the
+ * then the photo with a facts box (when, where, the
  * optional button), then the full text. Dates are in Belgian time.
  */
 import { getSeoMeta, getSiteSettings, type ContentEntry } from "emdash";
@@ -11,7 +11,6 @@ import Base from "../layouts/Base.astro";
 import TitleBand from "../components/TitleBand.astro";
 import { getLocale } from "../i18n/locales";
 import { useTranslations } from "../i18n/ui";
-import { crumbsTo } from "../utils/crumbs";
 import { eventItem, formatEventWhen, type EventData } from "../utils/events";
 import { resolveHref } from "../utils/links";
 import { listingPath } from "../utils/listings";
@@ -32,11 +31,7 @@ const t = useTranslations(locale);
 const data = entry.data as unknown as EventData;
 const event = eventItem(data);
 const listPath = await listingPath("events", locale);
-const [settings, crumbs, buttonHref] = await Promise.all([
-	getSiteSettings(),
-	crumbsTo(listPath, locale),
-	resolveHref(data.button_url, locale),
-]);
+const [settings, buttonHref] = await Promise.all([getSiteSettings(), resolveHref(data.button_url, locale)]);
 const { siteTitle } = resolveBlogSiteIdentity(settings);
 const seo = getSeoMeta(entry as never, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname });
 const title = data.title ?? "";
@@ -53,7 +48,7 @@ const hasText = Array.isArray(data.content) && data.content.length > 0;
 	content={{ collection: "events", id: data.id, slug: data.slug }}
 	alternates={alternates}
 >
-	<TitleBand crumbs={crumbs} title={title} titleEdit={entry.edit.title} locale={locale} />
+	<TitleBand title={title} titleEdit={entry.edit.title} />
 
 	<article class="kalon-container nw-detail">
 		<div class:list={["nw-detail__top", { "nw-detail__top--noimg": !image }]}>

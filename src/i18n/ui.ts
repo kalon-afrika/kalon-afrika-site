@@ -53,7 +53,6 @@ const en = {
 	consentDecline: "Decline",
 
 	// Inner pages
-	breadcrumbs: "Breadcrumbs",
 	home: "Home",
 	residence: "Place of residence",
 	readQuote: (name: string) => `Read ${name}'s words`,
@@ -243,7 +242,6 @@ const nl = {
 	consentDecline: "Weigeren",
 
 	// Inner pages
-	breadcrumbs: "Kruimelpad",
 	home: "Home",
 	residence: "Woonplaats",
 	readQuote: (name: string) => `Lees de woorden van ${name}`,
