@@ -5,8 +5,9 @@
  * Forms plugin (picked by its slug, one form per language), and the map of
  * the Uganda office, which loads only after cookie consent or a click.
  *
- * The Forms plugin's browser script has a few fixed English messages; the
- * small script below swaps them for this page's language.
+ * The Forms plugin's browser script has a few fixed English messages, and
+ * shows the browser's own validation messages (in the visitor's computer
+ * language). The small script below puts this page's language in both.
  */
 import { Form } from "@emdash-cms/plugin-forms/ui";
 
@@ -108,6 +109,9 @@ const hasMap = Boolean(block.map_embed?.trim() || block.map_link?.trim());
 					data-sending={t.formSending}
 					data-error={t.formError}
 					data-network-error={t.formNetworkError}
+					data-required={t.formRequired}
+					data-invalid-email={t.formInvalidEmail}
+					data-invalid={t.formInvalid}
 				>
 					{block.form_heading && <h3 class="s-contact__form-heading">{block.form_heading}</h3>}
 					<Form id={formSlug} />
@@ -131,6 +135,39 @@ const hasMap = Boolean(block.map_embed?.trim() || block.map_link?.trim());
 		"Something went wrong. Please try again.": "error",
 		"Network error. Please try again.": "networkError",
 	};
+
+	type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+	/** This page's message for an invalid field, instead of the browser's (computer-language) one. */
+	function messageFor(field: Field, wrap: HTMLElement): string {
+		const v = field.validity;
+		if (v.valueMissing) return wrap.dataset.required ?? "";
+		if (v.typeMismatch && field.type === "email") return wrap.dataset.invalidEmail ?? "";
+		return wrap.dataset.invalid ?? "";
+	}
+
+	// Capture phase: runs before the plugin's own submit handler, which reads
+	// each field's validationMessage, so it shows these texts.
+	document.addEventListener(
+		"submit",
+		(event) => {
+			const form = event.target instanceof Element ? event.target.closest("[data-ec-form]") : null;
+			const wrap = form?.closest<HTMLElement>("[data-contact-form]");
+			if (!form || !wrap) return;
+			form.querySelectorAll<Field>("input, select, textarea").forEach((field) => {
+				field.setCustomValidity("");
+				if (!field.checkValidity()) field.setCustomValidity(messageFor(field, wrap));
+			});
+		},
+		true,
+	);
+	// A custom message keeps a field invalid until cleared: clear it as soon as the visitor edits.
+	for (const type of ["input", "change"]) {
+		document.addEventListener(type, (event) => {
+			const field = event.target as Field | null;
+			if (field?.setCustomValidity && field.closest?.("[data-contact-form]")) field.setCustomValidity("");
+		});
+	}
 
 	document.addEventListener("submit", (event) => {
 		const form = event.target instanceof Element ? event.target.closest("[data-ec-form]") : null;

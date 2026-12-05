@@ -71,6 +71,9 @@ const en = {
 	formSending: "Sending…",
 	formError: "Something went wrong. Please try again, or e-mail us.",
 	formNetworkError: "No connection. Please check your internet and try again.",
+	formRequired: "Please fill in this field.",
+	formInvalidEmail: "Please enter a valid e-mail address.",
+	formInvalid: "Please check this field.",
 
 	// Home sections
 	noticeEyebrow: "Notice",
@@ -247,6 +250,9 @@ const nl = {
 	formSending: "Bezig met verzenden…",
 	formError: "Er ging iets mis. Probeer het opnieuw, of stuur ons een e-mail.",
 	formNetworkError: "Geen verbinding. Controleer je internet en probeer het opnieuw.",
+	formRequired: "Vul dit veld in.",
+	formInvalidEmail: "Vul een geldig e-mailadres in.",
+	formInvalid: "Controleer dit veld.",
 
 	// Home sections
 	noticeEyebrow: "Mededeling",
