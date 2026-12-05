@@ -51,7 +51,7 @@ The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting childre
 | Page | Path | Route file |
 | --- | --- | --- |
 | Home | `/` (English), `/nl/` (Dutch): the CMS page with slug `home`, rendered from its Sections (`src/views/Home.astro`) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
-| CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/`: title band with breadcrumbs, the section's side menu, rich text, then Sections (`src/views/Page.astro`) | `src/pages/{en,nl}/[...path].astro` |
+| CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/`: title band, the section's side menu, rich text, then Sections (`src/views/Page.astro`) | `src/pages/{en,nl}/[...path].astro` |
 | Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
 | Event | `/en/news/events/<slug>/`, `/nl/nieuws/evenementen/<slug>/` (`src/views/EventDetail.astro`) | the same catch-all (`loadListingItem()` in `src/views/loaders.ts`) |
 | Blog post | `/en/news/blog/<slug>/`, `/nl/nieuws/blog/<slug>/` (`src/views/BlogPost.astro`) | the same catch-all |
@@ -63,7 +63,7 @@ The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting childre
 English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only the English home page is unprefixed (`/`). The `i18n` block in `astro.config.mjs` maps the WordPress (Polylang) codes onto them: `{ path: "en", codes: ["en-GB", "en"] }` and `{ path: "nl", codes: ["nl-BE", "nl"] }`, with `routing: "manual"`. Don't switch to `prefixDefaultLocale`: Astro then 404s the EmDash admin. EmDash reads `Astro.currentLocale`, so content queries and menus follow the URL's locale without passing it.
 
 - **Nested page URLs** come from the pages' **Parent page** reference field: `src/utils/page-paths.ts` builds a cached per-locale index (slug → nested path) and the catch-all route redirects every other spelling of an address (no trailing slash, flat URL, other language's slug) to the canonical one with a 301. The page with slug `home` is the locale's home page.
-- **Breadcrumbs and side menu** on inner pages follow the header menu (`menuTrail()` in `src/utils/header-menu.ts`), so dropdown labels such as "About Us" stay unlinked; pages outside the menu fall back to their parent chain.
+- **Side menu** on inner pages follows the header menu (`menuTrail()` in `src/utils/header-menu.ts`): the other pages under the same top-level item. There are no breadcrumbs (a team decision).
 - **Header menu:** `src/utils/header-menu.ts` reads the CMS menus `english-menu-header` / `nederlands-menu-header` and cleans up what the WordPress import left: `/pages/<slug>` items get nested URLs, links to `kalonafrika.org` become site-relative, `#` items are dropdown labels, `#pll_switcher` marks the language link, and the item with CSS class `menu-button` is the orange Donate button.
 
 - Page markup lives in `src/views/`. Each route has a thin file in `src/pages/` and a mirror in `src/pages/nl/` that renders the same view. Add a route by adding the view and **both** page files.
@@ -117,7 +117,7 @@ Same brand as the old site, new and cleaner layout ("direction A": familiar stru
 - **Container** 1170px plus 24px side padding (18px on phones). **Text column** at most 68ch: never let body text run the full container width.
 - **Header:** solid `#0A0A0A`, 80px, on every page (never transparent over a photo, so the logo can't sit on top of hero text). Logo left; uppercase menu; active item gets a 2px orange underline; square orange Donate button; the language link (`NL` / `EN`) goes to the same page in the other language. Dropdowns are white. On phones: hamburger opening a full-width white list with thin orange dividers and expandable sub-menus.
 - **Home** (top to bottom, all editable blocks): full-width hero photo with a dark gradient, title and white outline button bottom-left; black statement band with an orange button; notice card and story card side by side (stacked on phones); documentary video.
-- **Inner pages:** black title band with breadcrumbs and the page title; on desktop a sticky side menu with the pages of the current section next to the text column; on phones that menu becomes a horizontally scrolling tab row above the text.
+- **Inner pages:** black title band with the page title (no breadcrumbs); on desktop a sticky side menu with the pages of the current section next to the text column; on phones that menu becomes a horizontally scrolling tab row above the text.
 - **Cards:** white, 1px `#E6E4E0` border, 10px radius, no heavy shadows. Buttons have 4px radius.
 - **Footer:** `#363A43`, five columns (logo + ondernemingsnummer, Belgium, Uganda, Connect, Donate), stacked on phones; bottom bar `#2F333B` with copyright, privacy policy, other language, cookie settings; back-to-top button. Footer content comes from the CMS, never from code.
 - **Spacing:** sections 56-72px apart on desktop, about 40px on phones. No large empty gaps.
