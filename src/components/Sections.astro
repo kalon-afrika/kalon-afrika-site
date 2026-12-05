@@ -16,7 +16,10 @@ import TeamGrid from "./sections/TeamGrid.astro";
 import SponsorList from "./sections/SponsorList.astro";
 import DonateDetails from "./sections/DonateDetails.astro";
 import ContactDetails from "./sections/ContactDetails.astro";
+import EventList from "./sections/EventList.astro";
+import PostList from "./sections/PostList.astro";
 import "../styles/sections.css";
+import "../styles/news.css";
 
 interface Block {
 	_type: string;
@@ -81,6 +84,10 @@ const firstHero = (blocks ?? []).find((block) => block._type === "hero")?._key;
 				return <DonateDetails block={block as never} locale={locale} />;
 			case "contact_details":
 				return <ContactDetails block={block as never} locale={locale} />;
+			case "event_list":
+				return <EventList block={block as never} locale={locale} />;
+			case "post_list":
+				return <PostList block={block as never} locale={locale} />;
 			default:
 				return null;
 		}

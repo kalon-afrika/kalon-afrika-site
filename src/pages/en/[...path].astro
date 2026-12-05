@@ -1,10 +1,28 @@
 ---
+import BlogPost from "../../views/BlogPost.astro";
+import EventDetail from "../../views/EventDetail.astro";
 import NotFound from "../../views/NotFound.astro";
 import Page from "../../views/Page.astro";
-import { loadPageByPath } from "../../views/loaders";
+import { loadListingItem, loadPageByPath } from "../../views/loaders";
 
-const { entry, alternates, redirect } = await loadPageByPath(Astro);
-if (redirect) return Astro.redirect(redirect, 301);
+// Events and blog posts live under their listing page
+// (/en/news/events/<slug>/); everything else is a CMS page.
+const item = await loadListingItem(Astro);
+if (item?.redirect) return Astro.redirect(item.redirect, 301);
+const page = item ? null : await loadPageByPath(Astro);
+if (page?.redirect) return Astro.redirect(page.redirect, 301);
 ---
 
-{entry ? <Page page={entry} alternates={alternates} /> : <NotFound />}
+{
+	item?.entry ? (
+		item.kind === "events" ? (
+			<EventDetail entry={item.entry} alternates={item.alternates} />
+		) : (
+			<BlogPost entry={item.entry} alternates={item.alternates} />
+		)
+	) : page?.entry ? (
+		<Page page={page.entry} alternates={page.alternates} />
+	) : (
+		<NotFound />
+	)
+}

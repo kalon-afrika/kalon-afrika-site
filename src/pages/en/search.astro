@@ -1,7 +1,7 @@
 ---
-import Search from "../../views/Search.astro";
+// Blog-template search (removed): redirect to the News page.
+import { getLocale } from "../../i18n/locales";
+import { newsPath } from "../../utils/listings";
 
-export const prerender = false;
+return Astro.redirect(await newsPath(getLocale(Astro)), 301);
 ---
-
-<Search />

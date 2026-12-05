@@ -1,10 +1,6 @@
 ---
-import NotFound from "../../../views/NotFound.astro";
-import Post from "../../../views/Post.astro";
-import { loadEntry } from "../../../views/loaders";
+// Blog-template address: redirect to the event or blog post with this slug.
+import { legacyPostRedirect } from "../../../views/loaders";
 
-const { entry, redirect } = await loadEntry(Astro, "posts");
-if (redirect) return Astro.redirect(redirect);
+return Astro.redirect(await legacyPostRedirect(Astro), 301);
 ---
-
-{entry ? <Post post={entry} /> : <NotFound />}

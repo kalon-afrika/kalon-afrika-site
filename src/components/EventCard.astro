@@ -1,0 +1,44 @@
+---
+/** Card for one event: photo, date, title (linked), location, summary. */
+import { Image } from "emdash/ui";
+
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+import { formatEventWhen, type EventItem } from "../utils/events";
+import { itemPath } from "../utils/listings";
+import { plainText } from "../utils/text";
+
+interface Props {
+	event: EventItem;
+	locale: Locale;
+	/** Small label above the title, e.g. "Next event". */
+	eyebrow?: string | null;
+	headingLevel?: "h2" | "h3";
+}
+
+const { event, locale, eyebrow, headingLevel = "h3" } = Astro.props;
+const t = useTranslations(locale);
+const href = await itemPath("events", event.slug, locale);
+const { data } = event;
+const image = data.featured_image?.src || data.featured_image?.id ? data.featured_image : null;
+const summary = plainText(data.excerpt);
+const Heading = headingLevel;
+---
+
+<article class:list={["s-card", "nw-card", { "nw-card--noimg": !image }]}>
+	{image && (
+		<a href={href} class="nw-card__media" tabindex="-1" aria-hidden="true">
+			<Image image={image as never} alt="" width={720} height={480} class="nw-card__img" />
+		</a>
+	)}
+	<div class="nw-card__body">
+		{eyebrow && <p class="nw-eyebrow">{eyebrow}</p>}
+		<Heading class="nw-card__title"><a href={href}>{data.title}</a></Heading>
+		<p class="nw-card__meta">
+			<time datetime={event.start.toISOString()}>{formatEventWhen(event, locale)}</time>
+			{data.location && <span class="nw-card__where">{data.location}</span>}
+		</p>
+		{summary && <p class="nw-card__summary">{summary}</p>}
+		<p class="nw-card__more"><a href={href}>{t.moreInfo}<span class="sr-only">: {data.title}</span></a></p>
+	</div>
+</article>

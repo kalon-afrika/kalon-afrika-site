@@ -1,0 +1,69 @@
+---
+/**
+ * Blog list block: the newest blog posts as cards (photo, date, title,
+ * summary). Shows the block's own text when there are no posts yet.
+ */
+import { Image } from "emdash/ui";
+
+import { localeTag, type Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { TIME_ZONE } from "../../utils/events";
+import { itemPath } from "../../utils/listings";
+import { getLatestPosts } from "../../utils/posts";
+import { plainText } from "../../utils/text";
+
+interface Props {
+	block: { heading?: string | null; limit?: number | null; empty_text?: string | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const posts = await getLatestPosts(locale, block.limit && block.limit > 0 ? block.limit : 12);
+const dateFormat = new Intl.DateTimeFormat(localeTag(locale), { timeZone: TIME_ZONE, day: "numeric", month: "long", year: "numeric" });
+const cards = await Promise.all(
+	posts.map(async (post) => {
+		const published = post.publishedAt ? new Date(post.publishedAt) : null;
+		return {
+			post,
+			href: await itemPath("blog", post.slug ?? post.id, locale),
+			image: post.featured_image?.src || post.featured_image?.id ? post.featured_image : null,
+			published,
+			summary: plainText(post.excerpt),
+		};
+	}),
+);
+---
+
+{
+	(cards.length > 0 || block.empty_text) && (
+		<section class="s-section kalon-container nw-posts">
+			{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+			{cards.length > 0 ? (
+				<div class="nw-grid">
+					{cards.map(({ post, href, image, published, summary }) => (
+						<article class:list={["s-card", "nw-card", { "nw-card--noimg": !image }]}>
+							{image && (
+								<a href={href} class="nw-card__media" tabindex="-1" aria-hidden="true">
+									<Image image={image as never} alt="" width={720} height={480} class="nw-card__img" />
+								</a>
+							)}
+							<div class="nw-card__body">
+								{published && (
+									<p class="nw-card__meta">
+										<time datetime={published.toISOString()}>{dateFormat.format(published)}</time>
+									</p>
+								)}
+								<h3 class="nw-card__title"><a href={href}>{post.title}</a></h3>
+								{summary && <p class="nw-card__summary">{summary}</p>}
+								<p class="nw-card__more"><a href={href}>{t.readMore}<span class="sr-only">: {post.title}</span></a></p>
+							</div>
+						</article>
+					))}
+				</div>
+			) : (
+				block.empty_text && <p class="nw-empty">{block.empty_text}</p>
+			)}
+		</section>
+	)
+}

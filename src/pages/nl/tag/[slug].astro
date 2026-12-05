@@ -1,9 +1,7 @@
 ---
-import NotFound from "../../../views/NotFound.astro";
-import TermArchive from "../../../views/TermArchive.astro";
-import { loadTerm } from "../../../views/loaders";
+// Blog-template address (removed): redirect to the News page.
+import { getLocale } from "../../../i18n/locales";
+import { newsPath } from "../../../utils/listings";
 
-const { term, alternates } = await loadTerm(Astro, "tag");
+return Astro.redirect(await newsPath(getLocale(Astro)), 301);
 ---
-
-{term ? <TermArchive taxonomy="tag" term={term} alternates={alternates} /> : <NotFound />}

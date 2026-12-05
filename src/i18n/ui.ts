@@ -75,6 +75,17 @@ const en = {
 	formInvalidEmail: "Please enter a valid e-mail address.",
 	formInvalid: "Please check this field.",
 
+	// News, events and blog
+	eventWhen: "When",
+	eventWhere: "Where",
+	moreInfo: "More info",
+	upcomingEvents: "Upcoming events",
+	pastEvents: "Past events",
+	backToEvents: "All events",
+	backToBlog: "All blog posts",
+	readMore: "Read more",
+	nextEventEyebrow: "Next event",
+
 	// Home sections
 	noticeEyebrow: "Notice",
 	readFullNotice: "Read the full notice",
@@ -253,6 +264,17 @@ const nl = {
 	formRequired: "Vul dit veld in.",
 	formInvalidEmail: "Vul een geldig e-mailadres in.",
 	formInvalid: "Controleer dit veld.",
+
+	// News, events and blog
+	eventWhen: "Wanneer",
+	eventWhere: "Waar",
+	moreInfo: "Meer info",
+	upcomingEvents: "Komende evenementen",
+	pastEvents: "Voorbije evenementen",
+	backToEvents: "Alle evenementen",
+	backToBlog: "Alle blogberichten",
+	readMore: "Lees meer",
+	nextEventEyebrow: "Volgend evenement",
 
 	// Home sections
 	noticeEyebrow: "Mededeling",
