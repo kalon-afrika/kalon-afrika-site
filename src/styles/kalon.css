@@ -383,8 +383,29 @@ a.kh__droplink[aria-current="page"] {
 	line-height: 22px;
 }
 
+/*
+ * Footer links (phone, e-mail, social, bottom bar) are white on dark, so
+ * they don't need the underline that keeps orange links readable: they
+ * underline on hover and keyboard focus instead (team decision).
+ */
 .kf a {
 	color: #fff;
+	text-decoration: none;
+}
+
+.kf a:hover,
+.kf a:focus-visible,
+.kf__linkbtn:hover,
+.kf__linkbtn:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.kf__donate-btn:hover,
+.kf__donate-btn:focus-visible,
+.kf__top:hover,
+.kf__top:focus-visible {
+	text-decoration: none;
 }
 
 .kf p {
@@ -523,8 +544,7 @@ a.kh__droplink[aria-current="page"] {
 	border: 0;
 	background: none;
 	font: inherit;
-	text-decoration: underline;
-	text-underline-offset: 3px;
+	text-decoration: none;
 	cursor: pointer;
 }
 
