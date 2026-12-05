@@ -1,9 +1,10 @@
 ---
 /**
- * Click-to-load YouTube video. Nothing is requested from YouTube until the
- * visitor clicks: the cover is the CMS photo (or a plain dark panel), and
- * a line under the play button says what will load. The player uses
- * youtube-nocookie.com.
+ * Click-to-load YouTube video. The visitor's browser requests nothing from
+ * YouTube until they click: the cover is the CMS photo if an editor set
+ * one, otherwise the video's own thumbnail, served from our domain by
+ * /video-cover/<id>.jpg. A line under the play button says what will
+ * load. The player uses youtube-nocookie.com.
  */
 import { Image } from "emdash/ui";
 
@@ -50,7 +51,9 @@ const id = videoId(url);
 			<button type="button" class="yt__cover" aria-label={t.playVideo(label)}>
 				{image?.src || image?.id ? (
 					<Image image={image as never} alt="" width={1200} height={675} class="yt__img" />
-				) : null}
+				) : (
+					<img src={`/video-cover/${id}.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" class="yt__img" />
+				)}
 				<span class="yt__play" aria-hidden="true" />
 				<span class="yt__note">{t.videoNotice}</span>
 			</button>
