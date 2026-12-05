@@ -5,6 +5,27 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
 
+export interface Event {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  start_date: string;
+  end_date?: string;
+  location?: string;
+  featured_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  excerpt?: string;
+  content?: PortableTextBlock[];
+  button_label?: string;
+  button_url?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface PageSectionsHeroV1Block {
   _type: "hero";
   _version: 1;
@@ -138,7 +159,29 @@ export interface PageSectionsContactDetailsV1Block {
 
 export type PageSectionsContactDetailsBlock = PageSectionsContactDetailsV1Block;
 
-export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock | PageSectionsTeamGridBlock | PageSectionsSponsorListBlock | PageSectionsDonateDetailsBlock | PageSectionsContactDetailsBlock;
+export interface PageSectionsEventListV1Block {
+  _type: "event_list";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "empty_text"?: string | null;
+  "show_past"?: boolean | null;
+}
+
+export type PageSectionsEventListBlock = PageSectionsEventListV1Block;
+
+export interface PageSectionsPostListV1Block {
+  _type: "post_list";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "limit"?: number | null;
+  "empty_text"?: string | null;
+}
+
+export type PageSectionsPostListBlock = PageSectionsPostListV1Block;
+
+export type PageSectionsBlock = PageSectionsHeroBlock | PageSectionsStatementBandBlock | PageSectionsNoticeCardBlock | PageSectionsStoryCardBlock | PageSectionsVideoBlock | PageSectionsNextEventBlock | PageSectionsTextSectionBlock | PageSectionsTeamGridBlock | PageSectionsSponsorListBlock | PageSectionsDonateDetailsBlock | PageSectionsContactDetailsBlock | PageSectionsEventListBlock | PageSectionsPostListBlock;
 
 export interface Page {
   id: string;
@@ -208,6 +251,7 @@ export interface PageReferences {
 
 declare module "emdash" {
   interface EmDashCollections {
+    events: Event;
     pages: Page;
     posts: Post;
     site_details: SiteDetail;

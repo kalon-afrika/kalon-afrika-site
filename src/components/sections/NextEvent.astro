@@ -1,10 +1,13 @@
 ---
 /**
- * The next upcoming event. Events become their own collection in PR 5;
- * until then (and whenever no event is coming up) the block shows its
- * fallback text and button.
+ * The next event that hasn't ended yet (only one), as a card with a
+ * "More info" link. When no event is coming up, the block shows its
+ * fallback text and button instead.
  */
+import EventCard from "../EventCard.astro";
 import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { getNextEvent } from "../../utils/events";
 import { resolveHref } from "../../utils/links";
 
 interface Props {
@@ -13,14 +16,23 @@ interface Props {
 }
 
 const { block, locale } = Astro.props;
-const href = await resolveHref(block.button_url, locale);
+const t = useTranslations(locale);
+const event = await getNextEvent(locale);
+const href = event ? null : await resolveHref(block.button_url, locale);
 ---
 
 {
-	(block.fallback_text || (href && block.button_label)) && (
-		<section class="s-section kalon-container s-next">
-			{block.fallback_text && <p class="s-next__text">{block.fallback_text}</p>}
-			{href && block.button_label && <a href={href} class="k-btn">{block.button_label}</a>}
+	event ? (
+		<section class="s-section kalon-container nw-next">
+			{block.heading && <h2 class="s-heading">{block.heading}</h2>}
+			<EventCard event={event} locale={locale} eyebrow={block.heading ? null : t.nextEventEyebrow} headingLevel={block.heading ? "h3" : "h2"} />
 		</section>
+	) : (
+		(block.fallback_text || (href && block.button_label)) && (
+			<section class="s-section kalon-container s-next">
+				{block.fallback_text && <p class="s-next__text">{block.fallback_text}</p>}
+				{href && block.button_label && <a href={href} class="k-btn">{block.button_label}</a>}
+			</section>
+		)
 	)
 }

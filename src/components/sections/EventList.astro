@@ -1,0 +1,53 @@
+---
+/**
+ * Events page block: upcoming events as cards (soonest first), then, if
+ * switched on, a compact list of past events (most recent first). With no
+ * upcoming event it shows the block's own "nothing planned" text.
+ */
+import EventCard from "../EventCard.astro";
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { formatEventDay, getEventSplit } from "../../utils/events";
+import { itemPath } from "../../utils/listings";
+
+interface Props {
+	block: { heading?: string | null; empty_text?: string | null; show_past?: boolean | null };
+	locale: Locale;
+}
+
+const { block, locale } = Astro.props;
+const t = useTranslations(locale);
+const { upcoming, past } = await getEventSplit(locale);
+const showPast = block.show_past !== false;
+const pastLinks = showPast
+	? await Promise.all(past.map(async (event) => ({ event, href: await itemPath("events", event.slug, locale) })))
+	: [];
+---
+
+<section class="s-section kalon-container nw-events">
+	<h2 class="s-heading">{block.heading || t.upcomingEvents}</h2>
+	{
+		upcoming.length > 0 ? (
+			<div class="nw-grid">
+				{upcoming.map((event) => <EventCard event={event} locale={locale} />)}
+			</div>
+		) : (
+			block.empty_text && <p class="nw-empty">{block.empty_text}</p>
+		)
+	}
+	{
+		pastLinks.length > 0 && (
+			<>
+				<h2 class="s-heading nw-past__heading">{t.pastEvents}</h2>
+				<ul class="nw-past">
+					{pastLinks.map(({ event, href }) => (
+						<li>
+							<time datetime={event.start.toISOString()}>{formatEventDay(event, locale)}</time>
+							<a href={href}>{event.data.title}</a>
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+</section>

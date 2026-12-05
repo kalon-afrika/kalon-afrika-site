@@ -44,7 +44,7 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate) and the contact page with its form are done; news and events (PR 5) still use template views until their pull request lands.
+The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting children and communities in Fort Portal, Uganda), in English and Dutch. Content was imported from the old WordPress site (kalonafrika.org). The site started from the EmDash blog template and is being redesigned to the Kalon Afrika brand in small pull requests (see **Design rules** below). The frame (header, footer, menus, language switch, analytics), page routing, the home page and the inner pages (text, team, sponsors, donate), the contact page with its form, and news, events and blog are done. PR 6 (redirects, WooCommerce removal, leftovers) remains.
 
 ## Pages
 
@@ -53,7 +53,9 @@ The website of the **Kalon Afrika Foundation** (a Belgian vzw supporting childre
 | Home | `/` (English), `/nl/` (Dutch): the CMS page with slug `home`, rendered from its Sections (`src/views/Home.astro`) | `src/pages/index.astro`, `src/pages/nl/index.astro` |
 | CMS page | `/en/<parent>/<slug>/`, `/nl/<parent>/<slug>/`: title band with breadcrumbs, the section's side menu, rich text, then Sections (`src/views/Page.astro`) | `src/pages/{en,nl}/[...path].astro` |
 | Old flat page URL | `/pages/<slug>`, `/nl/pages/<slug>` | 301 to the nested URL (`src/pages/{,nl/}pages/[slug].astro`) |
-| Template blog routes (until PR 5) | `/en/posts`, `/en/search`, `/en/category/…`, `/en/tag/…`, `/en/rss.xml` and the `/nl/` mirrors | `src/pages/{en,nl}/…` |
+| Event | `/en/news/events/<slug>/`, `/nl/nieuws/evenementen/<slug>/` (`src/views/EventDetail.astro`) | the same catch-all (`loadListingItem()` in `src/views/loaders.ts`) |
+| Blog post | `/en/news/blog/<slug>/`, `/nl/nieuws/blog/<slug>/` (`src/views/BlogPost.astro`) | the same catch-all |
+| Removed blog-template addresses | `/posts/…`, `/search`, `/category/…`, `/tag/…`, `/rss.xml` (and `/nl/` mirrors) | 301 to the event/post, Blog or News page (`src/pages/{en,nl}/…`) |
 
 ## Languages (i18n)
 
@@ -71,12 +73,14 @@ English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only
 
 ## Schema
 
-- `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
+- `posts` collection (the **blog**): `title`, `featured_image`, `content` (Portable Text), `excerpt` (text). Comments off.
+- `events` collection: `title`, `start_date` (required), `end_date` (optional), `location`, `featured_image`, `excerpt` (card summary), `content`, `button_label` / `button_url` (optional). Dates are shared by the translations. `src/utils/events.ts` reads them, shows and compares them in Belgian time (`Europe/Brussels`); an event is upcoming until its end, or without an end until the end of its start day. The site setting `timezone` is `Europe/Brussels` so the admin's date picker means Belgian time too.
+- **Listing pages:** events and posts live under the CMS pages with slugs `events`/`evenementen` and `blog` (`LISTING_SLUGS` in `src/utils/listings.ts`; their URLs follow their Parent page). Renaming those slugs in the CMS means changing them there. Build item links with `itemPath()`.
 - `pages` collection: `title`, `content` (Portable Text), `sections` (blocks), `parent` (reference to another page; shared by a page's translations). Nested URLs follow the parent chain.
-- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`, `team_grid`, `sponsor_list`, `donate_details` (shows account number, reference and tax notice from Site details; giving levels are edited on the block), `contact_details` (Belgium/Uganda details from Site details, a Forms plugin form picked by slug, and the Uganda map via `src/components/GoogleMap.astro`). Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows its fallback text and button until the Events collection exists (PR 5); it will then show the next upcoming event only.
+- **Section blocks** (`sections` field, rendered by `src/components/Sections.astro`, one component per type in `src/components/sections/`): `hero`, `statement_band`, `notice_card`, `story_card`, `video`, `next_event`, `text_section`, `team_grid`, `sponsor_list`, `donate_details` (shows account number, reference and tax notice from Site details; giving levels are edited on the block), `event_list` (upcoming events as cards, then optionally past events), `post_list` (newest blog posts), `contact_details` (Belgium/Uganda details from Site details, a Forms plugin form picked by slug, and the Uganda map via `src/components/GoogleMap.astro`). Consecutive cards (notice/story) share one row. Button links go through `resolveHref()` in `src/utils/links.ts`, which also fixes `/pages/<slug>` and old kalonafrika.org links. Videos use `src/components/YouTube.astro` (click to load, youtube-nocookie). `next_event` shows the one next event that hasn't ended, or else its fallback text and button.
 - `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
-- Single `primary` menu (Home, About, Posts by default).
+- **hreflang:** routes that know a page's URL in each language pass `alternates` to `Base.astro`, which then writes the hreflang links itself (EmDash would build them from the collections' flat URL patterns, which don't exist here).
 
 Site settings have `title` and `tagline`. The title renders in the header, the home page intro, and the footer; the tagline renders under the title in the home page intro and in the footer.
 

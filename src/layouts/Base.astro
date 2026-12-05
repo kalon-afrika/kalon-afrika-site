@@ -95,16 +95,21 @@ const menuItems = menu?.items ?? [];
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
+// When the route knows this page's URL in each language (nested pages,
+// events, blog posts), Base writes the hreflang links itself: EmDash would
+// build them from the collections' flat URL patterns (/pages/<slug>), which
+// only redirect or don't exist here.
+const ctxContent = alternatesProp ? undefined : content;
 const pageCtx = createPublicPageContext({
 	Astro,
-	kind: content ? "content" : "custom",
+	kind: ctxContent ? "content" : "custom",
 	pageType: type,
 	title: fullTitle,
 	pageTitle: pageTitle ?? title,
 	description,
 	canonical,
 	image,
-	content,
+	content: ctxContent,
 	seo: { ogImage: image, robots },
 	articleMeta: { publishedTime, modifiedTime, author },
 	siteName: siteTitle,
@@ -149,11 +154,9 @@ if (content && !alternatesProp) {
 	}
 }
 
-// Without a translation, the switcher goes to the nearest page that exists
-// in every locale: the section index for content and term pages, otherwise
-// the same path (keeping a search query).
-const sectionPath =
-	content?.collection === "pages" ? "/" : content || alternatesProp ? "/posts" : null;
+// Without a translation, the switcher goes to the other language's home
+// page for content pages, otherwise to the same path (keeping a query).
+const sectionPath = content || alternatesProp ? "/" : null;
 const query = Astro.url.searchParams.get("q");
 function switcherHref(target: Locale): string {
 	const alternate = alternates[target];
@@ -182,7 +185,7 @@ const donateHref = headerMenu.items.find((item) => item.isButton)?.href ?? null;
 // hreflang for other indexable pages; EmDashHead emits it for content
 // pages, with the same language-only codes ("en", "nl").
 const hreflangLinks =
-	content || Astro.response.status === 404
+	ctxContent || Astro.response.status === 404
 		? []
 		: LOCALE_KEYS.flatMap((key) => {
 				const href = alternates[key];
@@ -200,12 +203,6 @@ const year = new Date().getFullYear();
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
-		<link
-			rel="alternate"
-			type="application/rss+xml"
-			title={t.rssFeedTitle(siteTitle)}
-			href={localizePath("/rss.xml", locale)}
-		/>
 		{
 			hreflangLinks.length > 1 &&
 				hreflangLinks.map((link) => (

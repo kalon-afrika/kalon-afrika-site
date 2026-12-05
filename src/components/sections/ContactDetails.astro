@@ -154,7 +154,8 @@ const hasMap = Boolean(block.map_embed?.trim() || block.map_link?.trim());
 			const form = event.target instanceof Element ? event.target.closest("[data-ec-form]") : null;
 			const wrap = form?.closest<HTMLElement>("[data-contact-form]");
 			if (!form || !wrap) return;
-			form.querySelectorAll<Field>("input, select, textarea").forEach((field) => {
+			form.querySelectorAll("input, select, textarea").forEach((element) => {
+				const field = element as unknown as Field;
 				field.setCustomValidity("");
 				if (!field.checkValidity()) field.setCustomValidity(messageFor(field, wrap));
 			});

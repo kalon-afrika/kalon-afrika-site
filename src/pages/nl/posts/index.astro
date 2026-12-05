@@ -1,5 +1,7 @@
 ---
-import PostArchive from "../../../views/PostArchive.astro";
----
+// Blog-template address: the posts now live on the Blog page.
+import { getLocale } from "../../../i18n/locales";
+import { listingPath } from "../../../utils/listings";
 
-<PostArchive />
+return Astro.redirect(await listingPath("blog", getLocale(Astro)), 301);
+---

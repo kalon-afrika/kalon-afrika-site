@@ -1,0 +1,86 @@
+---
+/**
+ * One event, under the Events page (/en/news/events/<slug>/): title band
+ * with breadcrumbs, then the photo with a facts box (when, where, the
+ * optional button), then the full text. Dates are in Belgian time.
+ */
+import { getSeoMeta, getSiteSettings, type ContentEntry } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+
+import Base from "../layouts/Base.astro";
+import TitleBand from "../components/TitleBand.astro";
+import { getLocale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+import { crumbsTo } from "../utils/crumbs";
+import { eventItem, formatEventWhen, type EventData } from "../utils/events";
+import { resolveHref } from "../utils/links";
+import { listingPath } from "../utils/listings";
+import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import type { Alternates } from "./loaders";
+import "../styles/prose.css";
+import "../styles/sections.css";
+import "../styles/news.css";
+
+interface Props {
+	entry: ContentEntry<Record<string, unknown>>;
+	alternates?: Alternates;
+}
+
+const { entry, alternates } = Astro.props;
+const locale = getLocale(Astro);
+const t = useTranslations(locale);
+const data = entry.data as unknown as EventData;
+const event = eventItem(data);
+const listPath = await listingPath("events", locale);
+const [settings, crumbs, buttonHref] = await Promise.all([
+	getSiteSettings(),
+	crumbsTo(listPath, locale),
+	resolveHref(data.button_url, locale),
+]);
+const { siteTitle } = resolveBlogSiteIdentity(settings);
+const seo = getSeoMeta(entry as never, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname });
+const title = data.title ?? "";
+const image = data.featured_image?.src || data.featured_image?.id ? data.featured_image : null;
+const hasText = Array.isArray(data.content) && data.content.length > 0;
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description ?? data.excerpt}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	content={{ collection: "events", id: data.id, slug: data.slug }}
+	alternates={alternates}
+>
+	<TitleBand crumbs={crumbs} title={title} titleEdit={entry.edit.title} locale={locale} />
+
+	<article class="kalon-container nw-detail">
+		<div class:list={["nw-detail__top", { "nw-detail__top--noimg": !image }]}>
+			{image && <Image image={image as never} alt={image.alt ?? ""} width={900} height={600} class="nw-detail__img" />}
+			<div class="s-card nw-facts">
+				<dl>
+					{event && (
+						<div>
+							<dt>{t.eventWhen}</dt>
+							<dd><time datetime={event.start.toISOString()}>{formatEventWhen(event, locale)}</time></dd>
+						</div>
+					)}
+					{data.location && (
+						<div>
+							<dt>{t.eventWhere}</dt>
+							<dd>{data.location}</dd>
+						</div>
+					)}
+				</dl>
+				{buttonHref && data.button_label && <a class="k-btn nw-facts__btn" href={buttonHref}>{data.button_label}</a>}
+			</div>
+		</div>
+		{hasText && (
+			<div class="prose nw-detail__text" {...entry.edit.content}>
+				<PortableText value={data.content as never} />
+			</div>
+		)}
+		<p class="nw-detail__back"><a href={listPath}>{t.backToEvents}</a></p>
+	</article>
+</Base>

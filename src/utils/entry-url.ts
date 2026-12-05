@@ -1,4 +1,4 @@
-import { localizePath, toLocale, type Locale } from "../i18n/locales";
+import { toLocale, type Locale } from "../i18n/locales";
 
 interface EntryLike {
 	id: string;
@@ -19,9 +19,4 @@ export function entryLocale(entry: EntryLike): Locale {
 export function entrySlug(entry: EntryLike): string {
 	const { slug } = entry.data as { slug?: string | null };
 	return slug || entry.id;
-}
-
-/** URL of a post or page in its own locale, e.g. /nl/posts/waterproject. */
-export function entryPath(collection: "posts" | "pages", entry: EntryLike): string {
-	return localizePath(`/${collection}/${entrySlug(entry)}`, entryLocale(entry));
 }
