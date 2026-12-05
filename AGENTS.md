@@ -156,7 +156,7 @@ Keep the old WordPress addresses exactly, with nested paths and trailing slashes
 
 ### Privacy and third parties
 
-- YouTube (use `youtube-nocookie.com`) loads only after a click, with a line saying what will load. Google Maps loads after the visitor accepted the cookie banner, or else on a "Show map" click; an "Open in Google Maps" link is always shown. The banner fires a `kalon:consent` event and names only the Google services the page uses.
+- YouTube (use `youtube-nocookie.com`) loads only after a click, with a line saying what will load. Until then the cover is the block's cover photo, or else the video's thumbnail served from our own domain (`/video-cover/<id>.jpg`, fetched server-side), so the visitor's browser never contacts Google before the click. Google Maps loads after the visitor accepted the cookie banner, or else on a "Show map" click; an "Open in Google Maps" link is always shown. The banner fires a `kalon:consent` event and names only the Google services the page uses.
 - **Cloudflare Web Analytics** runs for everyone (no cookies). **Google Analytics** loads only after the visitor accepts the cookie banner; the "Cookie settings" footer link reopens the choice. No other trackers. The privacy policy must match what the site actually loads.
 - Both IDs are Site details fields (`cf_analytics_token`, `ga_measurement_id`); an empty field switches that service off. See `src/components/Analytics.astro`.
 
