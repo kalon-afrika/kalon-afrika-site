@@ -82,6 +82,7 @@ English pages live under `/en/` and Dutch under `/nl/`, as on the old site; only
 - `site_details` collection (not routable, one entry per locale, most fields shared): company number, Belgium and Uganda address/phone/e-mail, WhatsApp/Facebook/YouTube links, bank account number, payment reference, monthly giving levels, tax notice, the two logos, and the analytics IDs. Read it with `getSiteDetails(locale)` from `src/utils/site-details.ts`; the footer, Donate and Contact pages use it so nothing is typed twice.
 - Taxonomies: `category`, `tag`.
 - **hreflang:** routes that know a page's URL in each language pass `alternates` to `Base.astro`, which then writes the hreflang links itself (EmDash would build them from the collections' flat URL patterns, which don't exist here).
+- **Sitemap:** `/sitemap.xml` comes from `src/pages/sitemap.xml.ts` (`src/utils/sitemap.ts`): every published page, event and blog post at its nested URL, with hreflang alternates. It replaces EmDash's sitemap for the same reason; `src/pages/sitemap-[collection].xml.ts` sends EmDash's per-collection sitemap addresses to it. Entries with SEO "noindex" are left out.
 
 Site settings have `title` and `tagline`. The title renders in the header, the home page intro, and the footer; the tagline renders under the title in the home page intro and in the footer.
 

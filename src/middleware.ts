@@ -3,7 +3,8 @@ import { defineMiddleware } from "astro:middleware";
 import { legacyRedirect } from "./utils/legacy-redirects";
 
 /**
- * Redirect old WordPress addresses that have no page any more, and keep
+ * Send www.<domain> to the bare domain, redirect old WordPress addresses
+ * that have no page any more, and keep
  * the *.workers.dev hostnames (the default Worker URL and per-version
  * preview URLs) out of search results, so only the custom domain is indexed.
  *
@@ -17,6 +18,13 @@ function isWorkersDevHost(hostname: string): boolean {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+	// One address per page: www.kalonafrika.org/... -> kalonafrika.org/...
+	if (context.url.hostname.startsWith("www.")) {
+		const target = new URL(context.url);
+		target.hostname = target.hostname.slice("www.".length);
+		return context.redirect(target.toString(), 301);
+	}
+
 	// Old WordPress shop, category and feed addresses (see legacy-redirects.ts).
 	const legacy = legacyRedirect(context.url.pathname);
 	const response = legacy ? context.redirect(legacy, 301) : await next();
