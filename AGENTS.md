@@ -104,7 +104,7 @@ Same brand as the old site, new and cleaner layout ("direction A": familiar stru
 - **One accent colour.** Orange is used as is, also for small text (a team decision). To keep it readable: links are **always underlined** (except in the footer, where the white links underline on hover and focus only), and white text on orange buttons is bold and at least 19px (WCAG "large text"). Don't introduce a darker orange or a second accent colour without asking.
 - **Light only.** No dark mode.
 - **Font:** Montserrat for everything, self-hosted from `@fontsource-variable/montserrat` (imported in `Base.astro`). Weight and size carry the hierarchy. No second typeface. Don't move it back to Astro's `fonts:` config: in Cloudflare dev mode the font data disappears after the dev server restarts itself and every page then fails with `FontFamilyNotFound`.
-- **Logos** (media library): `White-on-Transparent.png` on the black header and the footer, `Original-on-Transparent.png` on light backgrounds, `cropped-KalonAfrika_SiteIcon.png` / `cropped-Favicon-Logo.png` for icons. Use the high-resolution files, never the 231x55 one.
+- **Logos** (media library): `Original-on-Transparent.png` (orange heart, white text) on the black header and the footer, a team decision. It is the Site details field "Dark background logo" (`logo_dark_bg`), which the header and footer read. `White-on-Transparent.png` is the all-white alternative. `cropped-KalonAfrika_SiteIcon.png` / `cropped-Favicon-Logo.png` are for icons. Use the high-resolution files, never the 231x55 one.
 
 ### Type
 
